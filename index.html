@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    </div>
    <p>打倒敵人有機會掉落<b style="color:#7fe8ff">冰</b>、<b style="color:#ff7a30">火</b>、<b>雪</b>三種水晶，每收集 10 片，那種屬性就升一級（最高 Lv 5），會一路帶到下一章。退開一點，還沒變完的仙女會慢慢恢復。每章會遇到魔將，越後面的章節魔將越強，還會多出新招式；吞噬後可以二選一拿走能力。兩種能力都升到 Lv 2 就可能融合，共有 17 種融合等你發現。花園裡會出現<b style="color:#ffe27a">寶箱</b>，跟著金色箭頭去撿，可以一次吸來全地圖的殘骸。</p>
    <p class="small">這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
-   <div class="btns"><button class="go alt" id="kingBtn" type="button"></button><button class="go alt" id="cxBtn" type="button">圖鑑與成就</button><button class="go alt" id="setBtn" type="button">設定</button><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
+   <div class="btns"><button class="go alt" id="kingBtn" type="button"></button><button class="go alt" id="cxBtn" type="button">圖鑑與成就</button><button class="go alt" id="shopBtn" type="button">魔晶強化</button><button class="go alt" id="abyBtn" type="button" hidden></button><button class="go alt" id="dayBtn" type="button">每日挑戰</button><button class="go alt" id="setBtn" type="button">設定</button><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
   </div>
  </div>
 
@@ -140,6 +140,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <div class="ov" id="codex" hidden>
   <div class="box wide"><h2>圖鑑與成就</h2><div id="cxBody"></div><div class="btns"><button class="go" id="cxClose" type="button">關閉</button></div></div>
+ </div>
+ <div class="ov" id="shop" hidden>
+  <div class="box wide"><h2>魔晶強化</h2><p class="small" id="shopP"></p><div id="shopBody"></div><div class="btns"><button class="go" id="shopClose" type="button">關閉</button></div></div>
  </div>
  <div class="ov" id="confirm" hidden>
   <div class="box"><h2 id="cfT">確定嗎？</h2><p id="cfP"></p><div class="btns"><button class="go" id="cfNo" type="button">取消</button><button class="go alt" id="cfYes" type="button">確定</button></div></div>
@@ -168,7 +171,7 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 
 /* ---------- helpers ---------- */
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
+let RNG=Math.random;const R=()=>RNG(),clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot;
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>v+(B[i]-v)*k|0).join(',')})`};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -411,7 +414,7 @@ function newGame(ci=0,snap=null){
  if(snap&&snap.bonus)G.picks+=snap.bonus;
  mctx.clearRect(0,0,mask.width,mask.height);
 }
-const snapOf=()=>({king:G.king,afxNext:G.afxNext??null,K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},afxT:G.afxT||0,pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max});
+const snapOf=()=>({king:G.king,afxNext:G.afxNext??null,K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},afxT:G.afxT||0,pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max-mu('hp')*6});
 const lvl=id=>G.S[id]||0;
 const auraR=()=>(Math.min(210,132+G.eaten*.35)+16*lvl('rot'))*(G.aura==='blood'?.85:1)*(1+.05*afx('giant'));
 const rule=x=>G.rules.has(x)||G.cr===x;
@@ -428,7 +431,7 @@ function spawn(k,x,y){
  if(G.rules.has('bossrush')&&!['queen','lich','angel','fq','lord','end','templar','titan'].includes(k))return{dead:true,b:{}};
  const D={fairy:{hp:10,sp:36,r:10,dmg:0},thrall:{hp:34,sp:48,r:13,dmg:12},bat:{hp:8,sp:95,r:8,dmg:6},skel:{hp:30,sp:54,r:11,dmg:9},queen:{hp:540,sp:42,r:30,dmg:15},lich:{hp:760,sp:33,r:28,dmg:18},angel:{hp:950,sp:50,r:28,dmg:20},fq:{hp:2600,sp:28,r:32,dmg:0},lord:{hp:3200,sp:42,r:36,dmg:24},end:{hp:5200,sp:56,r:36,dmg:36},titan:{hp:950,sp:30,r:34,dmg:24},ghoul:{hp:45,sp:96,r:11,dmg:12},golem:{hp:170,sp:26,r:17,dmg:18},wisp:{hp:40,sp:40,r:10,dmg:8},templar:{hp:820,sp:46,r:30,dmg:18},vine:{hp:60,sp:0,r:14,dmg:10},naiad:{hp:40,sp:72,r:11,dmg:10},snow:{hp:50,sp:40,r:14,dmg:12},snowlet:{hp:18,sp:64,r:9,dmg:6},crow:{hp:70,sp:0,r:13,dmg:14},paladin:{hp:110,sp:44,r:14,dmg:16},priest:{hp:60,sp:36,r:12,dmg:6},trap:{hp:90,sp:0,r:16,dmg:14},keeper:{hp:80,sp:38,r:13,dmg:12},fknight:{hp:70,sp:58,r:12,dmg:12},seed:{hp:80,sp:0,r:13,dmg:0},shadow:{hp:380,sp:62,r:15,dmg:18}}[k];
  if(x===undefined)[x,y]=edgePos();
- const cm=CM(),boss=D.r>=24;D.hp*=dif().hp*(1+.15*(G.curse||0));D.dmg*=dif().dmg*(1+.15*(G.curse||0));D.hp*=k==='fairy'?1+.12*G.ci:boss?(1+1.1*G.ci)*(1+Math.min(5,.035*(G.lv-1))):cm;if(boss)D.dmg*=1+Math.min(2,.012*(G.lv-1));else if(k!=='fairy'){D.hp*=1+Math.min(3,.025*(G.lv-1));D.dmg*=1+Math.min(1.5,.012*(G.lv-1))}if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;
+ const cm=CM(),boss=D.r>=24;D.hp*=dif().hp*(1+.25*aby())*(1+.15*(G.curse||0));D.dmg*=dif().dmg*(1+.15*(G.curse||0));D.hp*=k==='fairy'?1+.12*G.ci:boss?(1+1.1*G.ci)*(1+Math.min(5,.035*(G.lv-1))):cm;if(boss)D.dmg*=1+Math.min(2,.012*(G.lv-1));else if(k!=='fairy'){D.hp*=1+Math.min(3,.025*(G.lv-1));D.dmg*=1+Math.min(1.5,.012*(G.lv-1))}if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;
  if(k==='thrall'||k==='skel'||k==='bat')D.hp*=1+G.t/150;if(k==='thrall'||k==='skel')D.dmg*=1+G.t/300;
  const e={k,x,y,...D,fz:0,max:D.hp,st:'pure',mt:0,ph:R()*10,fl:0,oc:0,cd:2,cd2:5,cd3:9};
  if(!(D.r>=24)&&k!=='fairy'&&k!=='bat'&&k!=='snowlet'&&G.t>20&&R()<.025+.003*G.ci){e.elite=['split','fast','shield','regen'][R()*4|0];e.max=e.hp=e.hp*4;e.r*=1.35;e.dmg*=1.4;if(e.elite==='fast')e.sp*=1.6;Music.sfx('elite')}if(rule('halo')&&(k==='fairy'||k==='fknight'))e.halo=1;
@@ -459,7 +462,7 @@ function spawning(dt){
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
-function hurt(e,d,silent){if(e.dead)return;d*=(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
+function hurt(e,d,silent){if(e.dead)return;d*=(1+.03*mu('atk'))*(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
  e.dead=true;G.kills++;
  if(isBoss(e))dropCrystal(e,6);else if(e.elite)dropCrystal(e,3);else if(R()<.04)dropCrystal(e,1);
@@ -483,7 +486,7 @@ function hurtP(d){
  const P=G.P;if(P.inv>0||G.fly>0||state!=='play')return;
  if(G.R&&G.R.templar&&(G.shield||0)>0){G.shield=0;P.inv=.4;G.fx.push({ring:1,x:P.x,y:P.y,r:40,t:0,life:.3,c:'#f4d27a'});return}
  if(G.R&&G.R.lich&&(G.frostCd||0)<=G.t){G.frostCd=G.t+4;for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-P.x,o.y-P.y)<140)ice(o,1)}
- d*=dif().dmg;Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
+ d*=dif().dmg*(1-.02*mu('arm'))*(1+.25*aby());Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
  P.hp-=d*Math.max(.4,1-.05*lvl('petal')-(G.F.holyward?.1:0)-.03*afx('ward'));if(afx('thorn'))thornBurst();P.inv=.6;shake=Math.max(shake,.15);
  if(P.hp<=0){P.hp=0;finish(false)}
 }
@@ -534,7 +537,7 @@ function attacks(dt){
 const batN=()=>lvl('bats')+2+(G.F.frostbat?2:0)+(G.F.angelbat?2:0);
 
 /* ---------- devour ---------- */
-const pickR=()=>44+lvl('reach')*6+lvl('magnet')*38;
+const pickR=()=>(44+lvl('reach')*6+lvl('magnet')*38)*(1+.08*mu('mag'));
 function vacuum(r){for(const m of G.rem)if(m.tag!=='X'&&hyp(m.x-G.P.x,m.y-G.P.y)<r)m.pull=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:Math.min(r,700),t:0,life:.6,c:'#ffe27a'})}
 const GIFT=[['回復 40 點生命',()=>heal(40)],['怪物全部凍住',()=>{for(const e of G.es)if(hostile(e))ice(e,3)}],['免費升級一次',()=>{G.picks++;G.lv++}]];
 function chests(dt){
@@ -555,7 +558,7 @@ function eat(m){
  if(m.tag[0]==='K'){addCrystal(m.el,m.v);for(let i=0;i<4;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,t:0,life:.3,c:RC[m.tag],s:2.5})}return}
  if(m.tag==='X'){if(SV.col)SV.col.b[m.b.k]=1;if(RELIC[m.b.k]&&!(G.R&&G.R[m.b.k])){G.R=G.R||{};G.R[m.b.k]=1;setTimeout(()=>say('獲得遺物：'+RELIC[m.b.k].n+'——'+RELIC[m.b.k].d),1400)}if(m.b.k==='end'&&G.ci===CH.length-1){finish(true,SV.endSt);return}if(m.b.k==='end'){G.xp+=20;heal(100);vacuum(1e9)}else if(m.b.k==='lord'){G.xp+=12;heal(80);vacuum(1e9);if(m.b.last)say('凋零魔將倒下了……但世界的盡頭還很遠')}else if(m.b.k==='fq'){SV.endSt=m.st;persist();G.xp+=10;heal(50);vacuum(1e9);say('吞下了仙后……花園深淵裡，有東西要誕生了')}else{G.xp+=6;heal(30);vacuum(1e9);if(lvl(m.b.pick[0])<1||lvl(m.b.pick[1])<1)G.abil.push(m.b);else{G.picks++;say('吞噬了'+m.b.n+'：兩種能力你都有了，改為升級一次')}}if(m.b.last)G.clear=1}
  if(afu('a_feast'))heal(1);Music.sfx('eat');if(G.R&&G.R.queen)heal(.5);
- const xg=(1+.1*afx('greed'))/(1+.12*G.ci);
+ const xg=(1+.1*afx('greed'))*(1+.04*mu('xp'))/(1+.12*G.ci);
  if(m.tag==='G')G.xp+=m.v*xg;else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*xg;if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
  const c=RC[m.tag];
  for(let i=0;i<5;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,t:0,life:.35,c,s:2.5})}
@@ -1090,30 +1093,53 @@ const Music=(()=>{
 
 /* ---------- flow ---------- */
 function finish(win,st){
- if(state==='end')return;state='end';$('pz').hidden=true;
+ if(state==='end')return;if(G.daily){dailyEnd(win);return}state='end';$('pz').hidden=true;
  let t,p;
  if(!win){t='魔王倒下了';p=`第${NUM[G.ci]}章「${CH[G.ci].n}」挑戰失敗。可以從這一章的開頭重新挑戰，能力會回到進入這一章時的樣子。受傷時多吞純淨的仙女，或站到噴泉邊回血。`}
  else if(st==='zom'){SV.run=null;t='黑暗結局：凋零花園之王';p='你吞下了被染黑的仙后，又打倒了凋零魔將，最後連終焉之力也被你吞下。整座花園在你腳下枯萎，你是這片廢園唯一的王。'}
  else if((SV.run=null)||G.c.L>=G.c.D){t='淨化結局：花園重新綻放';p='你趕在仙后變異之前吞下了她的光，再擊碎了凋零魔將與終焉之力。魔氣散去，花再一次盛開，而你成了花園的守護者。'}
  else{t='混沌結局：光與暗在你體內交戰';p='你吞下了仙后，也吞下了凋零魔將和終焉之力，身體卻早已屬於黑暗。花園一半盛開、一半凋零，就像你自己。'}
- best=Math.max(best,G.t);if(win){SV.unlocked=16;col();unl('c16');if(SV.diff==='hard')unl('hard');SV.cleared={...(SV.cleared||{}),[G.aura]:1};if(SV.cleared.dark&&SV.cleared.blood){unl('true');t='真結局：魔王與花園';p='你用暗與血兩種魔氣走完了這座花園。終焉之力在你體內安靜下來，你終於明白：凋零與綻放本來就是同一件事。魔王不再奪取，而是守著這座會枯萎、也會重生的花園。\n……而在花園的圍牆之外，另一座花園，正在悄悄凋零。'}SV.run=null;persist()}
+ best=Math.max(best,G.t);if(win){SV.unlocked=16;col();unl('c16');if(SV.diff==='hard')unl('hard');SV.cleared={...(SV.cleared||{}),[G.aura]:1};if(SV.cleared.dark&&SV.cleared.blood){unl('true');t='真結局：魔王與花園';p='你用暗與血兩種魔氣走完了這座花園。終焉之力在你體內安靜下來，你終於明白：凋零與綻放本來就是同一件事。魔王不再奪取，而是守著這座會枯萎、也會重生的花園。\n……而在花園的圍牆之外，另一座花園，正在悄悄凋零。'}SV.run=null;if(SV.aby>=(SV.abyMax||0)){SV.abyMax=(SV.aby||0)+1;p+=`\n深淵 ${SV.abyMax} 已開放。`}persist()}
  SV.endings={...(SV.endings||{}),[t]:1};persist();$('endT').textContent=t;$('endP').textContent=p;$('again').textContent=win?'回到標題':'重新挑戰這一章';$('again').dataset.m=win?'title':'retry';$('next2').hidden=true;
  $('endS').innerHTML=[[fmt(G.t),'時間'],[G.eaten,'吞噬'],[G.f.p,'純淨時吞噬'],[G.f.c,'臨界時吞噬'],[G.f.z,'變異後吞噬'],['Lv '+G.lv,'等級']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
+ {const g=gainGem(win?60:3+G.ci*2+Math.floor(G.eaten/40));$('endS').innerHTML+=`<div><b>+${g}</b>魔晶</div>`}
  $('end').hidden=false;$('again').focus();
 }
-function play(ci,snap){Music.set(ci);newGame(ci,snap);SV.run={ci,snap:snapOf()};persist();state='play';$('pz').hidden=false;['start','end','pick','pause'].forEach(i=>$(i).hidden=true);const c=CH[ci];say(`第${NUM[ci]}章　${c.n}`);setTimeout(()=>{if(G&&G.ci===ci&&state==='play'&&G.t<6)say(c.d)},2500);hud()}
+function play(ci,snap,o){if(!(o&&o.daily))RNG=Math.random;Music.set(ci);newGame(ci,snap);{const mh=mu('hp')*6;if(mh){G.P.max+=mh;G.P.hp=G.P.max}}if(o&&o.daily){G.daily=o.daily}else{SV.run={ci,snap:snapOf()};persist()}state='play';$('pz').hidden=false;['start','end','pick','pause'].forEach(i=>$(i).hidden=true);const c=CH[ci];say(`第${NUM[ci]}章　${c.n}`);setTimeout(()=>{if(G&&G.ci===ci&&state==='play'&&G.t<6)say(c.d)},2500);hud()}
 const KINGS={blood:{n:'吸血魔王',d:'平衡型。標準的魔氣與成長。',start:{}},ice:{n:'冰霜魔王',d:'開局帶冰凍與寒霜魔氣，魔氣圈內敵人更慢，冰水晶效果加倍；魔爪傷害 -10%。通關第六章解鎖。',start:{freeze:1,chill:1}},bone:{n:'骸骨魔王',d:'開局帶骨矛與亡靈召喚，擊殺時有機會讓殘骸化為骷髏助手；最大生命 -15%。通關第十章解鎖。',start:{spear:1,summon:1}}};
 const kingOk=k=>k==='blood'||(SV.kings&&SV.kings[k]);
 function kingLabel(){const k=kingOk(SV.king)?SV.king:'blood';$('kingBtn').textContent=`魔王：${KINGS[k].n}（點擊切換）`;$('kingD').textContent=KINGS[k].d+(SV.kings&&SV.kings.ice&&SV.kings.bone?'':'　尚有魔王未解鎖。')}
+
+/* ---------- 魔晶 / 深淵 / 每日 ---------- */
+const MUP={hp:{n:'魔王之血',d:v=>`最大生命 +${v*6}`},atk:{n:'魔王之怒',d:v=>`傷害 +${v*3}%`},mag:{n:'魔氣牽引',d:v=>`吞噬範圍 +${v*8}%`},xp:{n:'魔王之智',d:v=>`經驗 +${v*4}%`},arm:{n:'魔王之鎧',d:v=>`受到傷害 -${v*2}%`}};
+const mu=k=>(SV.mup&&SV.mup[k])||0,mCost=l=>20+l*15;
+function gainGem(n){n=Math.round(n*(1+.3*aby()));if(n<=0)return 0;SV.gem=(SV.gem||0)+n;persist();return n}
+function openShop(){$('shopP').textContent=`持有魔晶：${SV.gem||0}。每局通關或倒下都會獲得魔晶，深淵等級越高獲得越多。強化是永久的，每項最高 Lv10。`;
+ $('shopBody').innerHTML=Object.entries(MUP).map(([k,u])=>{const l=mu(k),c=mCost(l);return`<div class="frag" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><span><b>${u.n}　Lv${l}/10</b><br>${u.d(l)}${l<10?'　→　'+u.d(l+1):''}</span>${l<10?`<button class="go alt" data-k="${k}" ${(SV.gem||0)<c?'disabled':''} type="button">${c} 魔晶</button>`:'<b>已滿</b>'}</div>`}).join('');
+ $('shopBody').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=mCost(mu(k));if((SV.gem||0)<c)return;SV.gem-=c;SV.mup={...(SV.mup||{}),[k]:mu(k)+1};persist();Music.sfx('lv');openShop()});
+ $('shop').hidden=false;$('shopClose').focus()}
+const aby=()=>G&&G.daily?0:(SV.aby||0);
+function abyLabel(){const m=SV.abyMax||0;$('abyBtn').hidden=!(SV.cleared&&Object.keys(SV.cleared).length);$('abyBtn').textContent=SV.aby?`深淵 ${SV.aby}（敵人 +${SV.aby*25}%，魔晶 +${SV.aby*30}%）`:`深淵：關閉（已開放到深淵 ${Math.max(1,m)}）`}
+function cycleAby(){const m=Math.max(1,SV.abyMax||0);SV.aby=((SV.aby||0)+1)%(m+1);persist();abyLabel()}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+function startDaily(){const day=today(),r=mulberry(day*7919);const ci=2+Math.floor(r()*8),kings=['blood','ice','bone'],k=kings[Math.floor(r()*3)];
+ const pool=SK.map(x=>x.id).filter(i=>i!=='claw').sort(()=>r()-.5).slice(0,4),S={claw:3,...KINGS[k].start};pool.forEach(i=>S[i]=Math.max(S[i]||0,2+Math.floor(r()*2)));
+ RNG=mulberry(day);const lv=10+ci*3;
+ play(ci,{king:k,S,F:{},lv,xp:0,need:Math.round(6+lv*8+.6*lv*lv),eaten:0,c:{L:0,D:0,B:0,I:0},max:(k==='bone'?85:100)+lv*2},{daily:day})}
+function dailyEnd(win){RNG=Math.random;const day=G.daily,sc=Math.round(G.eaten*10+G.kills*2+(win?Math.max(0,3000-G.t*10):0));SV.daily={...(SV.daily||{})};const old=SV.daily[day]||0;if(sc>old)SV.daily[day]=sc;const g=gainGem(win?15:5);persist();
+ state='end';$('pz').hidden=true;$('endT').textContent=`每日挑戰 ${day}　${win?'完成！':'結束'}`;$('endP').textContent=`今日分數 ${sc}${sc>old?'（新紀錄）':'（今日最佳 '+old+'）'}。所有人今天拿到的都是同一套魔王、技能和章節，可以和朋友比分數。\n獲得魔晶 ${g}。每日挑戰不會影響主線進度。`;
+ $('endS').innerHTML=[[sc,'分數'],[fmt(G.t),'時間'],[G.eaten,'吞噬'],[G.kills||0,'擊殺']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');$('next2').hidden=true;$('again').textContent='回到標題';$('again').dataset.m='title';$('end').hidden=false;$('again').focus()}
 function begin(){SV.endSt=null;const k=kingOk(SV.king)?SV.king:'blood';play(0,{king:k,S:{claw:1,...KINGS[k].start},F:{},lv:1,xp:0,need:4,eaten:0,c:{L:0,D:0,B:0,I:0},max:k==='bone'?85:100})}
 function chapterClear(){
+ if(G.daily){G.clear=0;dailyEnd(1);return}
  col();unl('c1');if(G.ci>=5)unl('c6');if(G.ci>=9)unl('c10');if(SV.diff==='hard')unl('hard');if(G.ci>=5&&!SV.kings?.ice){SV.kings={...(SV.kings||{}),ice:1};unl('ice')}if(G.ci>=9&&!SV.kings?.bone){SV.kings={...(SV.kings||{}),bone:1};unl('bone')}
  let bonus=0;for(const g of G.goals||[])if(g.end&&!g.done){if((g.id==='nohit'&&!G.bossHit)||(g.id==='speed'&&G.t<160)){g.done=1;bonus++}}
  G.clear=0;state='end';$('pz').hidden=true;
  const ci=G.ci,nx=ci+1;SV.unlocked=Math.max(SV.unlocked,nx);if(ci===5&&!SV.blood){SV.blood=1;say('解鎖新魔氣：血之魔氣')}SV.run={ci:nx,snap:snapOf()};persist();
  $('endT').textContent=`第${NUM[ci]}章　${CH[ci].n}　通關！`;SV.frag=SV.frag||[];if(!SV.frag.includes(ci))SV.frag.push(ci);
  $('endP').textContent=`能力和等級會帶到下一章，但下一章的敵人也會更強。${ci===5?'\n解鎖了「血之魔氣」：魔氣圈縮小 15%，但圈內敵人會持續受傷，圈內擊殺會回血，仙女變異更快。可在標題畫面或下面的按鈕切換。':''}\n下一章：第${NUM[nx]}章「${CH[nx].n}」——${CH[nx].d}`;$('auraBtn').hidden=!SV.blood;auraLabel();
- $('endS').innerHTML=`<div style="grid-column:1/-1" class="frag"><b>記憶碎片 ${ci+1}／${CH.length}</b><br>${FRAG[ci].replace(/\n/g,'<br>')}</div>`+[[fmt(G.t),'時間'],[G.eaten,'總吞噬'],['Lv '+G.lv,'等級'],[Object.keys(G.S).length,'技能數'],...(G.goals||[]).map(g=>[g.done?'✓':'✗',g.n])].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')+(bonus?`<div><b>+${bonus}</b>下一章開始時的免費升級</div>`:'');SV.run.snap.bonus=bonus;if((G.goals||[]).filter(g=>g.done).length>=2)unl('goals');if((G.goals||[]).some(g=>g.id==='nohit'&&g.done))unl('nohit');persist();
+ $('endS').innerHTML=`<div style="grid-column:1/-1" class="frag"><b>記憶碎片 ${ci+1}／${CH.length}</b><br>${FRAG[ci].replace(/\n/g,'<br>')}</div>`+[[fmt(G.t),'時間'],[G.eaten,'總吞噬'],['Lv '+G.lv,'等級'],[Object.keys(G.S).length,'技能數'],...(G.goals||[]).map(g=>[g.done?'✓':'✗',g.n])].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')+(bonus?`<div><b>+${bonus}</b>下一章開始時的免費升級</div>`:'');SV.run.snap.bonus=bonus;{const g=gainGem(8+ci*3);$('endS').innerHTML+=`<div><b>+${g}</b>魔晶</div>`}if((G.goals||[]).filter(g=>g.done).length>=2)unl('goals');if((G.goals||[]).some(g=>g.id==='nohit'&&g.done))unl('nohit');persist();
  $('next2').hidden=false;$('next2').textContent=`前往第${NUM[nx]}章`;$('again').textContent='回到標題';$('again').dataset.m='title';
  $('end').hidden=false;$('next2').focus();
 }
@@ -1145,12 +1171,12 @@ function openCodex(){
 function title(){Music.set('title');
  state='title';$('pz').hidden=true;['end','pick','pause'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
  const r=SV.run;$('cont').hidden=!r;if(r)$('cont').textContent=`繼續：第${NUM[r.ci]}章　${CH[r.ci].n}`;
- kingLabel();$('auraBtn').hidden=!SV.blood;auraLabel();$('hook').innerHTML=`記憶碎片 ${(SV.frag||[]).length}／${CH.length}　·　<span title="未解鎖">？？之魔氣：${SV.cleared&&SV.cleared.dark&&SV.cleared.blood?'你聽見花園外傳來呼喚……（即將更新）':'當暗與血都走到終點……'}</span>`;$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
+ kingLabel();abyLabel();$('dayBtn').textContent=`每日挑戰（今日最佳 ${(SV.daily&&SV.daily[today()])||0}）`;$('shopBtn').textContent=`魔晶強化（${SV.gem||0}）`;$('auraBtn').hidden=!SV.blood;auraLabel();$('hook').innerHTML=`記憶碎片 ${(SV.frag||[]).length}／${CH.length}　·　<span title="未解鎖">？？之魔氣：${SV.cleared&&SV.cleared.dark&&SV.cleared.blood?'你聽見花園外傳來呼喚……（即將更新）':'當暗與血都走到終點……'}</span>`;$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
 }
 function pause(on){joy=null;Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
 $('pz').onclick=()=>pause(true);
 ['vMus','vFx','tNum','tShake'].forEach(i=>$(i).addEventListener('input',updSet));
-$('setBtn').onclick=openSettings;$('cxBtn').onclick=openCodex;$('kingBtn').onclick=()=>{const order=['blood','ice','bone'].filter(kingOk);const i=order.indexOf(kingOk(SV.king)?SV.king:'blood');SV.king=order[(i+1)%order.length];persist();kingLabel();if(order.length===1)say('其他魔王還沒解鎖：通關第六章、第十章')};$('cxClose').onclick=()=>{$('codex').hidden=true};$('setBtn2').onclick=openSettings;$('setClose').onclick=()=>{$('settings').hidden=true};
+$('setBtn').onclick=openSettings;$('shopBtn').onclick=openShop;$('shopClose').onclick=()=>{$('shop').hidden=true;title()};$('abyBtn').onclick=cycleAby;$('dayBtn').onclick=startDaily;$('cxBtn').onclick=openCodex;$('kingBtn').onclick=()=>{const order=['blood','ice','bone'].filter(kingOk);const i=order.indexOf(kingOk(SV.king)?SV.king:'blood');SV.king=order[(i+1)%order.length];persist();kingLabel();if(order.length===1)say('其他魔王還沒解鎖：通關第六章、第十章')};$('cxClose').onclick=()=>{$('codex').hidden=true};$('setBtn2').onclick=openSettings;$('setClose').onclick=()=>{$('settings').hidden=true};
 $('cfNo').onclick=()=>{$('confirm').hidden=true;cfCb=null};$('cfYes').onclick=()=>{$('confirm').hidden=true;const c=cfCb;cfCb=null;c&&c()};
 $('toTitle').onclick=()=>ask('回到標題？','這一章的進度不會保留，下次會從這一章的開頭開始。',()=>{$('pause').hidden=true;title()});
 $('resetAll').onclick=()=>ask('清除所有進度？','章節進度、魔氣、結局紀錄和記憶碎片都會被刪除，無法復原。',()=>{const keep=SV.opt;SV={unlocked:0,endSt:null,run:null,opt:keep};persist();$('settings').hidden=true;title()});
