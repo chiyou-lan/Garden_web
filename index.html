@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型 <span id="verTag" style="opacity:.7">v1.19</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型 <span id="verTag" style="opacity:.7">v1.20</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
-   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.19（2026-12-17）</p>
+   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.20（2026-12-17）</p>
    <img id="kingImg" alt="" style="display:block;margin:4px auto;height:min(30vh,220px);filter:drop-shadow(0 0 14px rgba(160,60,200,.45));cursor:pointer"><p class="small" id="kingD"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
@@ -245,8 +245,8 @@ function garden(p){
 }
 const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六'];
 const CH=[
- {n:'宮廷花園',d:'一切開始的地方，仙女們在大理石步道上跳舞。',r:[],foe:[],lay:'court',boss:['queen'],p:{}},
- {n:'玫瑰迷園',d:'規則：樹籬會擋路，要找路繞過去。新敵人：會射刺的荊棘藤。',r:['maze'],foe:['vine'],lay:'maze',boss:['lich'],p:{tile:['#f0d8d4','#e8cac6','#f6e6e2'],cab:'#a0405a',grout:'#c8a8a0',lawn:'#6fa35a',hedge:'#3a5a2a',hedgeL:'#5a8040',fl:['#e8364e','#ff7090','#ffffff','#c01838','#ffb0c0']}},
+ {n:'宮廷花園',d:'一切開始的地方，仙女們在大理石步道上跳舞。',r:[],foe:[],lay:'court',boss:['lich'],p:{}},
+ {n:'玫瑰迷園',d:'規則：樹籬會擋路，要找路繞過去。新敵人：會射刺的荊棘藤。',r:['maze'],foe:['vine'],lay:'maze',boss:['queen'],p:{tile:['#f0d8d4','#e8cac6','#f6e6e2'],cab:'#a0405a',grout:'#c8a8a0',lawn:'#6fa35a',hedge:'#3a5a2a',hedgeL:'#5a8040',fl:['#e8364e','#ff7090','#ffffff','#c01838','#ffb0c0']}},
  {n:'月光湖畔',d:'規則：湖水會減速但會回血；月亮被雲擋住時視野變小。新敵人：會潛水躲攻擊的水妖。',r:['lake','moon'],foe:['naiad'],lay:'lake',boss:['angel'],p:{tile:['#c8d2e0','#bcc8d8','#d6dfea'],cab:'#5a6a9a',grout:'#9aa6b8',vein:'#aab4c8',lawn:'#5a8a7a',lawn2:'#4a7a6a',blade:'#7ab0a0',hedge:'#244a44',hedgeL:'#3a6a5e',water:'#7ab8e0',water2:'#2a5a9a',fl:['#ffffff','#c8d8ff','#9ab0f0','#f0f0c0','#b0e0ff'],tree:'#1e3a3a'}},
  {n:'冰晶庭院',d:'規則：冰面很滑，停不下來。新敵人：打碎會分裂的雪人。',r:['ice'],foe:['snow'],lay:'court',boss:['queen','lich'],p:{tile:['#e8f2f8','#dcebf4','#f2f8fc'],cab:'#6aa0c8',grout:'#b0c8d8',vein:'#c0d8e8',lawn:'#a8d0dc',lawn2:'#90bccc',blade:'#d8f0f8',hedge:'#4a7a8a',hedgeL:'#7ab0c0',fl:['#ffffff','#bfe8ff','#8fd8f2','#e0f4ff','#a0c8ff'],water:'#c8f0ff',water2:'#6ab8e0',tree:'#3a6a7a'}},
  {n:'秋葉迴廊',d:'規則：每 40 秒颳起落葉風暴，看不到遠處。新敵人：假裝成裝飾的稻草人。',r:['storm'],foe:['crow'],lay:'grove',boss:['lich','angel'],p:{tile:['#e8d4b4','#dcc4a0','#f0dcc0'],cab:'#8a4a2a',grout:'#c0a07a',vein:'#cbb08a',lawn:'#a8963a',lawn2:'#8a7a2a',blade:'#c8a84a',hedge:'#7a3a1a',hedgeL:'#b8602a',fl:['#e87a2a','#f0b040','#c84a2a','#f8d070','#a03a1a'],tree:'#a8441a'}},
@@ -466,8 +466,10 @@ function spawning(dt){
 
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
+function steal(v){G.hpool=(G.hpool||0)+v}
+function stealTick(dt){G.hpT=(G.hpT??2)-dt;if(G.hpT<=0){G.hpT=2;const v=(G.hpool||0)*.5;G.hpool=0;if(v>=.5&&G.P.hp<G.P.max){heal(v);G.fx.push({txt:'+'+Math.round(v),x:G.P.x,y:G.P.y-30,vx:0,vy:-40,t:0,life:.8,c:'#7cff8a',sz:15})}}}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
-function hurt(e,d,silent){if(e.dead)return;d*=(1+.03*mu('atk'))*(1+.15*zf('z_bloodgod'))*(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15*fl('a_behead'))d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2*fl('a_behead'):0);if(cr&&R()<cr){d*=2+zf('z_reaper');e.crit=1;if(afu('a_blood')){heal(2*fl('a_blood'));for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5*fl('a_blood');if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp')*(1+zf('z_bloodgod')))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
+function hurt(e,d,silent){if(e.dead)return;d*=(1+.03*mu('atk'))*(1+.15*zf('z_bloodgod'))*(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15*fl('a_behead'))d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2*fl('a_behead'):0);if(cr&&R()<cr){d*=2+zf('z_reaper');e.crit=1;if(afu('a_blood')){steal(2*fl('a_blood'));for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5*fl('a_blood');if(o.hp<=0)kill(o)}}}if(afx('vamp'))steal(d*.005*afx('vamp')*(1+zf('z_bloodgod')))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))steal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
  e.dead=true;G.kills++;
  if(isBoss(e))dropCrystal(e,6);else if(e.elite)dropCrystal(e,3);else if(R()<.04)dropCrystal(e,1);
@@ -477,11 +479,11 @@ function kill(e){
  if(e.k==='snow')for(let i=0;i<2;i++)spawn('snowlet',e.x+(R()-.5)*30,e.y+(R()-.5)*30);
  if(e.k==='keeper')for(let i=0;i<2;i++)spawn('skel',e.x+(R()-.5)*40,e.y+(R()-.5)*40);
  if(e.k==='golem')for(let i=0;i<12;i++){const a=i*TAU/12;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,r:7,dmg:12,life:3,c:'#c0c4d0'})}
- if(G.aura==='blood'&&hyp(e.x-G.P.x,e.y-G.P.y)<auraR())heal(.4);
+ if(G.aura==='blood'&&hyp(e.x-G.P.x,e.y-G.P.y)<auraR())steal(.4);
  const tag=e.k==='fairy'?(e.st==='zom'?'D':isCrit(e)?'C':'L'):isBoss(e)?'X':e.k==='skel'?'I':'B';
  G.rem.push({x:e.x,y:e.y,tag,t:0,pull:0,v:tag==='C'?3:tag==='L'||e.k==='bat'?1:2,b:e.b,st:e.st});
  if(tag==='C')G.fx.push({txt:'臨界！',x:e.x,y:e.y-18,vx:0,vy:-40,t:0,life:.9,c:'#ffe27a'});
- if(e.fz>0&&(lvl('freeze')>=3||G.F.bloodice)){G.fx.push({ring:1,x:e.x,y:e.y,r:64,t:0,life:.3,c:'#bdf0ff'});if(G.F.bloodice)heal(1.5);for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<64+o.r)hurt(o,16+4*lvl('freeze'))}
+ if(e.fz>0&&(lvl('freeze')>=3||G.F.bloodice)){G.fx.push({ring:1,x:e.x,y:e.y,r:64,t:0,life:.3,c:'#bdf0ff'});if(G.F.bloodice)steal(1.5);for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<64+o.r)hurt(o,16+4*lvl('freeze'))}
  const col=tag==='L'||tag==='C'?['#ffd6e8','#fff6c9','#c9f0ff']:tag==='D'?['#8a7f9a','#5e4b6a','#a6b48c']:['#d9434f','#5a1020','#2a0d14'];
  for(let i=0;i<(tag==='X'?60:9);i++){const a=R()*TAU,v=40+R()*120;G.fx.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+R()*.5,c:col[i%3],s:2+R()*3})}
  if(e===G.boss){G.boss=null;if(G.bi<BOSS.length)G.nextAt=Math.max(BOSS[G.bi].at,G.t+(BOSS[G.bi].k==='lord'?10:14));say(e.b.n+'倒下了，走過去吞噬！');shake=.5;G.eb=[]}
@@ -514,18 +516,18 @@ function attacks(dt){
    G.slash.push({a,r:range,t:0});
   }else T.claw=.1;
  }
- if(lvl('nova')&&tk('nova')){T.nova=3;const r=(110+16*lvl('nova'))*(G.F.twilight?1.4:1),d=(12+6*lvl('nova'))*(G.F.bloodnova?1.5:1);if(G.F.twilight)heal(3);for(const e of G.es)if(!e.dead&&hyp(e.x-P.x,e.y-P.y)<r+e.r){if(G.F.e_nova)ice(e,1);hurt(e,d);if(G.F.bloodnova)heal(.5)}G.fx.push({ring:1,x:P.x,y:P.y,r,t:0,life:.35,c:'#a77ce0'});if(lvl('nova')>=5&&!T.n2){T.n2=1;T.nova=.35}else T.n2=0}
+ if(lvl('nova')&&tk('nova')){T.nova=3;const r=(110+16*lvl('nova'))*(G.F.twilight?1.4:1),d=(12+6*lvl('nova'))*(G.F.bloodnova?1.5:1);if(G.F.twilight)steal(3);for(const e of G.es)if(!e.dead&&hyp(e.x-P.x,e.y-P.y)<r+e.r){if(G.F.e_nova)ice(e,1);hurt(e,d);if(G.F.bloodnova)steal(.5)}G.fx.push({ring:1,x:P.x,y:P.y,r,t:0,life:.35,c:'#a77ce0'});if(lvl('nova')>=5&&!T.n2){T.n2=1;T.nova=.35}else T.n2=0}
  if(lvl('spear')&&tk('spear')){T.spear=1.4;const used=new Set();for(let i=0;i<(lvl('spear')+(G.F.bonestorm?2:0))*(G.F.e_spear?2:1);i++){const tg=nearest(P.x,P.y,520,e=>hostile(e)&&!used.has(e));if(!tg)break;used.add(tg);const a=Math.atan2(tg.y-P.y,tg.x-P.x);G.pb.push({x:P.x,y:P.y,vx:Math.cos(a)*540,vy:Math.sin(a)*540,r:6,dmg:15+6*lvl('spear'),pierce:G.F.e_spear?99:3,life:1.2,c:G.F.frostspear?'#bdf0ff':'#e9e1d0',hit:new Set(),kind:'spear',fz:G.F.frostspear?.8:0})}}
  if(lvl('rot')){const r=auraR(),d=(3+3*lvl('rot'))*dt*(G.F.rotfrost?2:1)*(G.F.e_rot?3:1);for(const e of G.es)if(!e.dead&&hostile(e)&&hyp(e.x-P.x,e.y-P.y)<r)hurt(e,d,1)}
  if(lvl('bolt')&&tk('bolt')){T.bolt=2;const tg=nearest(P.x,P.y,480,hostile);if(tg){const n=(lvl('bolt')+2)*(G.F.e_bolt?2:1),a0=Math.atan2(tg.y-P.y,tg.x-P.x);for(let i=0;i<n;i++){const a=G.F.e_bolt?a0+i*TAU/n:a0+(i-(n-1)/2)*.2;G.pb.push({x:P.x,y:P.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,r:5,dmg:10+3*lvl('bolt'),pierce:G.F.bonestorm?3:1,life:1.1,c:'#e0505c',hit:new Set()})}}}
- if(lvl('beam')&&tk('beam')){T.beam=1.6;const shots=lvl('beam')>=4?2:1,used=new Set();for(let s=0;s<shots;s++){const tg=nearest(P.x,P.y,440,e=>(isBoss(e)||isCrit(e))&&!used.has(e))||nearest(P.x,P.y,440,e=>e.k==='fairy'&&e.st==='pure'&&!used.has(e))||nearest(P.x,P.y,440,e=>hostile(e)&&!used.has(e));if(!tg)break;used.add(tg);const a=Math.atan2(tg.y-P.y,tg.x-P.x),bx=P.x+Math.cos(a)*480,by=P.y+Math.sin(a)*480,d=(20+8*lvl('beam'))*(G.F.holyblood?1.6:1);for(const e of G.es)if(!e.dead&&segDist(e.x,e.y,P.x,P.y,bx,by)<e.r+8){if(G.F.icebeam)ice(e,1.2);hurt(e,d);if(G.F.holyblood)heal(1)}G.beams.push({x:P.x,y:P.y,bx,by,t:0})}}
+ if(lvl('beam')&&tk('beam')){T.beam=1.6;const shots=lvl('beam')>=4?2:1,used=new Set();for(let s=0;s<shots;s++){const tg=nearest(P.x,P.y,440,e=>(isBoss(e)||isCrit(e))&&!used.has(e))||nearest(P.x,P.y,440,e=>e.k==='fairy'&&e.st==='pure'&&!used.has(e))||nearest(P.x,P.y,440,e=>hostile(e)&&!used.has(e));if(!tg)break;used.add(tg);const a=Math.atan2(tg.y-P.y,tg.x-P.x),bx=P.x+Math.cos(a)*480,by=P.y+Math.sin(a)*480,d=(20+8*lvl('beam'))*(G.F.holyblood?1.6:1);for(const e of G.es)if(!e.dead&&segDist(e.x,e.y,P.x,P.y,bx,by)<e.r+8){if(G.F.icebeam)ice(e,1.2);hurt(e,d);if(G.F.holyblood)steal(1)}G.beams.push({x:P.x,y:P.y,bx,by,t:0})}}
  if(afu('a_final')&&tk('ult')){T.ult=5;const tg=nearest(P.x,P.y,2000,o=>isBoss(o))||nearest(P.x,P.y,900,hostile);const a=tg?Math.atan2(tg.y-P.y,tg.x-P.x):P.face,bx=P.x+Math.cos(a)*1400,by=P.y+Math.sin(a)*1400,dm=300*(1+.1*G.ci);for(const o of G.es)if(!o.dead&&hostile(o)&&segDist(o.x,o.y,P.x,P.y,bx,by)<o.r+40)hurt(o,dm);for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-P.x,o.y-P.y)<170+o.r)hurt(o,dm*.4);G.beams.push({x:P.x,y:P.y,bx,by,t:0});G.fx.push({ring:1,x:P.x,y:P.y,r:170,t:0,life:.4,c:'#ffd040'});shake=Math.max(shake,.3)}
  if(G.R&&G.R.templar&&tk('rShield')){T.rShield=15;G.shield=1}
  if(G.R&&G.R.titan&&tk('rZap')){T.rZap=4;const tg=nearest(P.x,P.y,420,hostile);if(tg){hurt(tg,(80+20*G.ci));G.beams.push({x:tg.x,y:tg.y-300,bx:tg.x,by:tg.y,t:0});for(const o of G.es)if(o!==tg&&!o.dead&&hostile(o)&&hyp(o.x-tg.x,o.y-tg.y)<60)hurt(o,40)}}
  if(afu('a_storm')&&afx('thorn')&&tk('thornA')){T.thornA=6-5*(fl('a_storm')-.4);thornBurst()}
  if(afu('a_time')&&tk('tstop')){T.tstop=30-20*(fl('a_time')-.4);for(const o of G.es)if(hostile(o))o.fz=Math.max(o.fz,(isBoss(o)?.5:1.5)*fl('a_time'));G.P.inv=Math.max(G.P.inv,1.5);G.fx.push({ring:1,x:P.x,y:P.y,r:500,t:0,life:.6,c:'#bdf0ff'});say('時停！')}
  if(G.aura==='blood'){const r=auraR(),d=(4+2*G.ci)*dt;for(const e of G.es)if(!e.dead&&hostile(e)&&hyp(e.x-P.x,e.y-P.y)<r)hurt(e,d,1)}
- if(lvl('grace'))heal((.6+.6*lvl('grace'))*dt*(G.F.holyward?2:1));
+ if(lvl('grace'))steal((.6+.6*lvl('grace'))*dt*(G.F.holyward?2:1));
  // orbiters
  G.orbA+=dt*2.2;
  const orb=(n,r,dmg,off,fz)=>{for(let i=0;i<n;i++){const a=G.orbA*(off?-1:1)+i*TAU/n+off,ox=P.x+Math.cos(a)*r,oy=P.y+Math.sin(a)*r;for(const e of G.es){if(e.dead||e.oc>G.t)continue;if(hyp(e.x-ox,e.y-oy)<e.r+9){e.oc=G.t+.4;if(fz)ice(e,.8);hurt(e,dmg);if(off&&G.F.e_petal)heal(.3)}}}};
@@ -562,7 +564,7 @@ function eat(m){
  const P=G.P;
  if(m.tag[0]==='K'){addCrystal(m.el,m.v);for(let i=0;i<4;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,t:0,life:.3,c:RC[m.tag],s:2.5})}return}
  if(m.tag==='X'){if(SV.col)SV.col.b[m.b.k]=1;if(RELIC[m.b.k]&&!(G.R&&G.R[m.b.k])){G.R=G.R||{};G.R[m.b.k]=1;setTimeout(()=>say('獲得遺物：'+RELIC[m.b.k].n+'——'+RELIC[m.b.k].d),1400)}if(m.b.k==='end'&&G.ci===CH.length-1){finish(true,SV.endSt);return}if(m.b.k==='end'){G.xp+=20;heal(100);vacuum(1e9)}else if(m.b.k==='lord'){G.xp+=12;heal(80);vacuum(1e9);if(m.b.last)say('凋零魔將倒下了……但世界的盡頭還很遠')}else if(m.b.k==='fq'){SV.endSt=m.st;persist();G.xp+=10;heal(50);vacuum(1e9);say('吞下了仙后……花園深淵裡，有東西要誕生了')}else{G.xp+=6;heal(30);vacuum(1e9);if(lvl(m.b.pick[0])<1||lvl(m.b.pick[1])<1)G.abil.push(m.b);else{G.picks++;say('吞噬了'+m.b.n+'：兩種能力你都有了，改為升級一次')}}if(m.b.last)G.clear=1}
- if(afu('a_feast'))heal(fl('a_feast'));Music.sfx('eat');if(G.R&&G.R.queen)heal(.5);
+ if(afu('a_feast'))steal(fl('a_feast'));Music.sfx('eat');if(G.R&&G.R.queen)steal(.5);
  const xg=(1+.1*afx('greed'))*(1+.04*mu('xp'))/(1+.12*G.ci);
  if(m.tag==='G')G.xp+=m.v*xg;else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*xg;if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
  const c=RC[m.tag];
@@ -626,7 +628,7 @@ function update(dt){
  {const sp=128*(1+.08*lvl('wings')+.1*lvl('flight')+(G.R&&G.R.angel?.06:0)+(G.F.stormwing?.15:0))*(G.fly<=0&&G.ice.some(i=>i.t>1.1&&hyp(i.x-P.x,i.y-P.y)<i.r)?.55:1)*(inLake?.6:1);const k=Math.min(1,ml);
   const tx=ml>0?mx/ml*sp*k:0,ty=ml>0?my/ml*sp*k:0,a=rule('ice')&&G.fly<=0?1-Math.exp(-2.2*dt):1;G.vx+=(tx-G.vx)*a;G.vy+=(ty-G.vy)*a;
   P.x=clamp(P.x+G.vx*dt,40,WORLD-40);P.y=clamp(P.y+G.vy*dt,40,WORLD-40);if(ml>0&&!G.slash.length)P.face=Math.atan2(my,mx)}
- if(inLake)heal(3*dt);
+ stealTick(dt);if(inLake)heal(3*dt);
  if(rule('heat')){const mv=hyp(G.vx,G.vy)>30;G.heat=clamp(G.heat+(mv?-30:24)*dt,0,120);if(G.heat>=100){G.hT=(G.hT||0)-dt;if(G.hT<=0){G.hT=.5;hurtP(6)}}}else G.heat=0;
  if(WALLS.length&&G.fly<=0)for(const w of WALLS)push(P,w);
  if(G.rules.has('chaos')){if(!G.arena)G.arena={x:P.x,y:P.y,r:950};const A=G.arena,bo=G.boss&&G.boss.k==='end'?G.boss:null;A.r+=((bo?420+530*Math.ceil(bo.hp/bo.max*5)/5:950)-A.r)*Math.min(1,dt*1.5);const dd=hyp(P.x-A.x,P.y-A.y);if(dd>A.r-P.r){P.x=A.x+(P.x-A.x)/dd*(A.r-P.r);P.y=A.y+(P.y-A.y)/dd*(A.r-P.r);G.aT=(G.aT||0)-dt;if(G.aT<=0){G.aT=.5;hurtP(8)}}}
