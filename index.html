@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型 <span id="verTag" style="opacity:.7">v1.22</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型 <span id="verTag" style="opacity:.7">v1.23</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
-   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.22（2026-12-17）</p>
+   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.23（2026-12-17）</p>
    <img id="kingImg" alt="" style="display:block;margin:4px auto;height:min(30vh,220px);filter:drop-shadow(0 0 14px rgba(160,60,200,.45));cursor:pointer"><p class="small" id="kingD"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
@@ -467,7 +467,7 @@ function spawning(dt){
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
 function steal(v){G.hpool=(G.hpool||0)+v}
-function stealTick(dt){G.hpT=(G.hpT??2)-dt;if(G.hpT<=0){G.hpT=2;const v=(G.hpool||0)*.5;G.hpool=0;if(v>=.5&&G.P.hp<G.P.max){heal(v);G.fx.push({txt:'+'+Math.round(v),x:G.P.x,y:G.P.y-30,vx:0,vy:-40,t:0,life:.8,c:'#7cff8a',sz:15})}}}
+function stealTick(dt){G.hpT=(G.hpT??1.5)-dt;if(G.hpT<=0){G.hpT=1.5;const v=(G.hpool||0)*.5;G.hpool=0;if(v>=.5&&G.P.hp<G.P.max){heal(v);G.fx.push({txt:'+'+Math.round(v),x:G.P.x,y:G.P.y-30,vx:0,vy:-40,t:0,life:.8,c:'#7cff8a',sz:15})}}}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
 function hurt(e,d,silent){if(e.dead)return;d*=(1+.03*mu('atk'))*(1+.15*zf('z_bloodgod'))*(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15*fl('a_behead'))d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2*fl('a_behead'):0);if(cr&&R()<cr){d*=2+zf('z_reaper');e.crit=1;if(afu('a_blood')){steal(2*fl('a_blood'));for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5*fl('a_blood');if(o.hp<=0)kill(o)}}}if(afx('vamp'))steal(d*.005*afx('vamp')*(1+zf('z_bloodgod')))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))steal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
