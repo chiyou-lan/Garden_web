@@ -31,7 +31,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .pn b{color:var(--gold);font-size:15px}
 .bar{height:8px;width:150px;max-width:38vw;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:3px;display:flex}
 .bar i{display:block;height:100%}
-#hp i{background:#e0505c}#xp i{background:var(--gold)}
+#hp{height:14px;width:220px;max-width:46vw;border:1px solid rgba(255,255,255,.25)}#hp i{background:linear-gradient(#ff6a74,#c0303c)}#hp.low i{background:#ff2a3a;animation:hpb .5s infinite alternate}@keyframes hpb{to{opacity:.45}}#hpRow{font-size:13px;margin-top:3px}#hpRow b{font-size:14px;color:#ffd0d6}#xp i{background:var(--gold)}
 #bal i:nth-child(1){background:var(--L)}#bal i:nth-child(2){background:var(--D)}#bal i:nth-child(3){background:var(--B)}#bal i:nth-child(4){background:var(--I)}
 #skills{display:flex;flex-wrap:wrap;gap:4px;max-width:420px;align-items:flex-start;align-content:flex-start}
 #hud{align-items:flex-start}
@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
  <div id="hud">
-  <div class="pn"><b id="time">00:00</b> <span id="next"></span><div class="bar" id="hp"><i></i></div></div>
+  <div class="pn"><b id="time">00:00</b> <span id="next"></span><div id="hpRow">生命 <b id="hpT">100 / 100</b></div><div class="bar" id="hp"><i></i></div></div>
   <div class="pn">吞噬 Lv <b id="lv">1</b><div class="bar" id="xp"><i></i></div></div>
   <div class="pn">魔氣 <b id="aura">4.0</b> 公尺<div class="bar" id="bal"><i></i><i></i><i></i><i></i></div></div>
   <div class="pn" id="skills"></div>
@@ -504,7 +504,7 @@ const RC={G:'#ffe27a',L:'#fff1b8',C:'#ffd23e',D:'#b08cff',B:'#ff5a6a',I:'#9fe4ff
 
 /* ---------- level-up cards ---------- */
 let cards=[];
-function openPick(){
+function openPick(){joy=null;keys.clear();
  const ab=G.abil[0];let h='',sub='';
  if(ab){cards=ab.pick.map(id=>skDef[id]);h='吞噬了'+ab.n;sub='奪走其中一種能力，另一種這場就拿不到了。之後升級時，這個能力也會出現在選項裡。'}
  else{
@@ -746,6 +746,8 @@ function drawWorld(){
  // player
  for(const m of G.mins)ghost(X(m.x),Y(m.y),m.ph);
  if(G.fly>0){ctx.fillStyle='rgba(255,240,190,.35)';circ(ctx,px,py-8,30);ctx.fill();king(px,py-12)}else king(px,py);
+ {const f=Math.max(0,P.hp/P.max),w=44;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(px-w/2-1,py+20,w+2,7);ctx.fillStyle=f<.3?'#ff2a3a':f<.6?'#ffb040':'#5ee07a';ctx.fillRect(px-w/2,py+21,w*f,5);
+  if(f<.3){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(200,0,30,0)');v.addColorStop(1,`rgba(200,0,30,${.35+.2*Math.sin(G.t*8)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}}
  // orbiters
  const ob=(n,r,off,draw)=>{for(let i=0;i<n;i++){const a=G.orbA*(off?-1:1)+i*TAU/n+off;draw(px+Math.cos(a)*r,py+Math.sin(a)*r,a)}};
  if(lvl('bats'))ob(batN(),76,0,(x,y)=>bat(x,y,G.t*2,.85,G.F.frostbat?'#3f8fb0':'#5a1020'));
@@ -927,7 +929,7 @@ function king(x,y){
 const fmt=t=>`${String(t/60|0).padStart(2,'0')}:${String(t%60|0).padStart(2,'0')}`;
 function hud(){
  $('time').textContent=fmt(G.t);
- $('hp').firstChild.style.width=100*G.P.hp/G.P.max+'%';
+ $('hp').firstChild.style.width=100*G.P.hp/G.P.max+'%';$('hpT').textContent=`${Math.ceil(G.P.hp)} / ${Math.round(G.P.max)}`;$('hp').classList.toggle('low',G.P.hp<G.P.max*.3);
  $('lv').textContent=G.lv;$('xp').firstChild.style.width=100*G.xp/G.need+'%';
  $('aura').textContent=(auraR()/32).toFixed(1);
  const nb=BOSS[G.bi];$('next').textContent=G.boss?'對戰：'+G.boss.b.n:nb?`${nb.n} ${fmt(Math.max(G.nextAt,nb.at))} 降臨`:'去吞噬魔將的殘骸';$('time').textContent=`第${NUM[G.ci]}章　`+fmt(G.t);
@@ -1055,7 +1057,7 @@ function title(){Music.set('title');
  const r=SV.run;$('cont').hidden=!r;if(r)$('cont').textContent=`繼續：第${NUM[r.ci]}章　${CH[r.ci].n}`;
  $('auraBtn').hidden=!SV.blood;auraLabel();$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
 }
-function pause(on){Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
+function pause(on){joy=null;Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
 $('pz').onclick=()=>pause(true);
 $('diffBtn').onclick=()=>{SV.diff=SV.diff==='easy'?'normal':SV.diff==='hard'?'easy':'hard';if(!DF[SV.diff])SV.diff='normal';persist();diffLabel()};
 const tgA=()=>{SV.aura=SV.aura==='blood'?'dark':'blood';persist();auraLabel()};$('auraBtn').onclick=tgA;$('auraBtn2').onclick=tgA;$('go').onclick=begin;$('cont').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('next2').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('again').onclick=()=>{if($('again').dataset.m==='retry'&&SV.run)play(SV.run.ci,SV.run.snap);else title()};$('resume').onclick=()=>pause(false);
@@ -1074,7 +1076,7 @@ addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{keys.clear();pause(true)});
 cv.addEventListener('pointerdown',e=>{joy={on:1,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(joy&&joy.id===e.pointerId){joy.x=e.clientX;joy.y=e.clientY}});
-const endJoy=()=>{joy=null};cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
+const endJoy=()=>{joy=null};cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);cv.addEventListener('lostpointercapture',endJoy);addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);document.addEventListener('visibilitychange',()=>{joy=null;keys.clear()});
 
 let last=performance.now();
 function frame(now){

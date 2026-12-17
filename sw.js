@@ -1,5 +1,5 @@
 // 凋零花園 service worker: lets the game load offline after the first visit.
-const CACHE = 'garden-v5';
+const CACHE = 'garden-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
