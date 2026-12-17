@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型 <span id="verTag" style="opacity:.7">v1.24</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型 <span id="verTag" style="opacity:.7">v1.28</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
-   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.24（2026-12-17）</p>
+   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.28（2026-12-17）</p>
    <img id="kingImg" alt="" style="display:block;margin:4px auto;height:min(30vh,220px);filter:drop-shadow(0 0 14px rgba(160,60,200,.45));cursor:pointer"><p class="small" id="kingD"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
@@ -112,7 +112,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div><b class="tD">變異後</b>魔氣兩倍，但她會反過來攻擊你</div>
    </div>
    <p>打倒敵人有機會掉落<b style="color:#7fe8ff">冰</b>、<b style="color:#ff7a30">火</b>、<b>雪</b>三種水晶，每收集 10 片，那種屬性就升一級（最高 Lv 5），會一路帶到下一章。退開一點，還沒變完的仙女會慢慢恢復。每章會遇到魔將，越後面的章節魔將越強，還會多出新招式；吞噬後可以二選一拿走能力。兩種能力都升到 Lv 2 就可能融合，共有 17 種融合等你發現。花園裡會出現<b style="color:#ffe27a">寶箱</b>，跟著金色箭頭去撿，可以一次吸來全地圖的殘骸。</p>
-   <p class="small">這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
+   <p class="small">v1.28 難度曲線：第 1～3 章入門、第 4～6 章中等、第 7～10 章困難、第 11～16 章極難。後期平衡：技能融合從第五章開始開放，要用「融合核心」（第五章起打倒魔將取得），每章能融合的數量有上限；回血每秒有上限，第七章起回血效果遞減（第十一章起只剩一半）；第七章起魔將會蓄力重擊，看到紅圈要閃開。這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
    <div class="btns"><button class="go alt" id="kingBtn" type="button"></button><button class="go alt" id="cxBtn" type="button">圖鑑與成就</button><button class="go alt" id="shopBtn" type="button">魔晶強化</button><button class="go alt" id="abyBtn" type="button" hidden></button><button class="go alt" id="dayBtn" type="button">每日挑戰</button><button class="go alt" id="setBtn" type="button">設定</button><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
   </div>
  </div>
@@ -260,7 +260,7 @@ const CH=[
  {n:'虛空花園',d:'規則：虛空漩渦會把你吸過去。新敵人：會瞬移的鬼火。魔將：墮落天使與聖騎士團長並肩作戰，冰霜巫妖在旁守護。',r:['void'],foe:['wisp'],lay:'lake',boss:['templar','angel+lich+templar'],p:{tile:['#2a2440','#241e3a','#302a4a'],cab:'#8a60ff',grout:'#1a1630',vein:'#3a3458',lawn:'#2a2a44',lawn2:'#22223a',blade:'#44446a',hedge:'#16142a',hedgeL:'#2a2650',fl:['#a080ff','#60e0ff','#ff80e0','#ffffff','#5040c0'],water:'#6040c0',water2:'#140a30',marble:'#8a84a8',gold:'#b0a0ff',shade:'rgba(0,0,0,.45)',tree:'#0e0c1c'}},
  {n:'群魔殿',d:'所有魔將都復活了，兩兩一組輪番上陣。撐過去，終焉就在下一章。',r:['revive','bloodmoon'],foe:['ghoul','golem'],lay:'court',boss:['lich+queen','templar+angel','titan+lord'],p:{tile:['#3a2a34','#34242e','#40303a'],cab:'#c0a040',grout:'#241820',vein:'#4a3a44',lawn:'#3a2a30',lawn2:'#32242a',blade:'#5a4048',hedge:'#20141a',hedgeL:'#3a242c',fl:['#c0a040','#a01838','#ffffff','#6a3a8a','#e06080'],water:'#5a2040',water2:'#200814',marble:'#8a7a80',gold:'#e0c040',shade:'rgba(0,0,0,.42)',tree:'#140a0e'}},
  {n:'終焉之境',d:'規則崩壞：每 30 秒隨機套用一條前面章節的規則，終焉之力每失去 20% 血，場地就縮小一圈。魔王之影會用你的招式打你。',r:['chaos'],foe:['paladin','fknight'],lay:'lake',boss:['end'],p:{tile:['#2a2a30','#25252b','#303038'],cab:'#e8e8f0',grout:'#16161a',vein:'#3a3a44',lawn:'#1e1e24',lawn2:'#18181e',blade:'#34343c',hedge:'#101014',hedgeL:'#24242c',fl:['#ffffff','#c8c8d8','#8a8a9a','#e0d0ff','#5a5a6a'],water:'#e8e4ff',water2:'#2a2240',marble:'#9a98a8',gold:'#d8d4e8',shade:'rgba(0,0,0,.45)',tree:'#0c0c10'}},
- {n:'萬魔殿',d:'最後的試煉：這裡沒有任何小兵，每 10 秒就有一位魔將降臨，最後終焉之力會以真身現身。打倒它才算真正結束。',r:['bossrush'],foe:[],lay:'court',boss:['end'],p:{tile:['#2a2418','#241e14','#30281c'],cab:'#e0c040',grout:'#14100a',vein:'#3a3020',lawn:'#2a2418',lawn2:'#221c12',blade:'#4a3e24',hedge:'#140f08',hedgeL:'#2a2010',fl:['#e0c040','#ffffff','#c01838','#8a60ff','#ffe080'],water:'#e0c040',water2:'#3a2a08',marble:'#a89a78',gold:'#ffd040',shade:'rgba(0,0,0,.45)',tree:'#0a0804'}}
+ {n:'萬魔殿',d:'最後的試煉：這裡沒有任何小兵，每 15 秒就有一位魔將降臨（場上最多 3 位），最後終焉之力會以真身現身。打倒它才算真正結束。',r:['bossrush'],foe:[],lay:'court',boss:['end'],p:{tile:['#2a2418','#241e14','#30281c'],cab:'#e0c040',grout:'#14100a',vein:'#3a3020',lawn:'#2a2418',lawn2:'#221c12',blade:'#4a3e24',hedge:'#140f08',hedgeL:'#2a2010',fl:['#e0c040','#ffffff','#c01838','#8a60ff','#ffe080'],water:'#e0c040',water2:'#3a2a08',marble:'#a89a78',gold:'#ffd040',shade:'rgba(0,0,0,.45)',tree:'#0a0804'}}
 ];
 const FRAG=[
  '花園的大理石上刻著一行字：「此園為封印而建。」魔王想不起自己為什麼被封印，只記得一道溫柔的光。',
@@ -394,6 +394,12 @@ const FUSE=[
  {id:'e_petal',n:'進化：永恆花冠',evo:1,lv:[5,1],need:['petal','grace'],d:'花瓣數量加倍，每次碰到敵人回 0.3 點生命'},
  {id:'e_rot',n:'進化：凋零領域',evo:1,lv:[5,1],need:['rot','purify'],d:'腐蝕魔氣的傷害 ×3'},
 ];
+const LATE_FU=['holyblood','bloodarmy','bloodnova','bloodice'];/* v1.25：回血型融合第八章起才出現 */
+/* v1.28 章節難度分級：1～3 章入門、4～6 章中等、7～10 章困難、11～16 章極難 */
+const TIERS=[{n:'入門',hp:.8,dmg:.75,q:.85},{n:'中等',hp:1.05,dmg:1,q:1},{n:'困難',hp:1.4,dmg:1.3,q:1.1},{n:'困難',hp:1.55,dmg:1.4,q:1.15},{n:'極難',hp:2.1,dmg:1.85,q:1.3}];
+const tierOf=ci=>ci<3?0:ci<6?1:ci<9?2:ci<10?3:4,TIER=()=>TIERS[tierOf(G.ci)];
+/* v1.27 技能融合第 5 章（ci>=4）起才開放 */
+const fuseCap=()=>G.ci<4?0:G.ci<6?2:G.ci<9?3:G.ci<10?4:G.ci<15?5:99;
 let BOSS=[];
 const FQ_MUT=16,DANCE=[20,75,130];
 const skDef=Object.fromEntries(SK.map(s=>[s.id,s]));
@@ -414,12 +420,12 @@ function newGame(ci=0,snap=null){
  G={king:'blood',ci,rules:new Set(CH[ci].r),cr:null,crT:0,dark:0,storm:0,heat:0,vx:0,vy:0,foeT:1,shT:20,arena:null,aura:SV.aura==='blood'&&SV.blood?'blood':'dark',t:0,P:{x:1200,y:1350,r:14,hp:100,max:100,face:0,inv:0},
   S:{claw:1},T:{},lv:1,xp:0,need:4,eaten:0,c:{L:0,D:0,B:0,I:0},kills:0,
   es:[],pb:[],eb:[],rem:[],fx:[],slash:[],beams:[],sp:{f:0,v:0,s:0,b:14},boss:null,bi:0,nextAt:BOSS[0].at,dance:0,ice:[],ch:[],chT:18,mins:[],fly:0,F:{},f:{p:0,c:0,z:0},picks:0,abil:[],orbA:0};
- if(snap){Object.assign(G,{king:snap.king||'blood',afxNext:snap.afxNext??null,K:{...(snap.K||{ice:0,fire:0,snow:0})},R:{...(snap.R||{})},A:{...(snap.A||{})},AH:{...(snap.AH||{})},afxT:snap.afxT||0,pw:snap.pw||0,S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
+ if(snap){Object.assign(G,{king:snap.king||'blood',afxNext:snap.afxNext??null,K:{...(snap.K||{ice:0,fire:0,snow:0})},R:{...(snap.R||{})},A:{...(snap.A||{})},AH:{...(snap.AH||{})},afxT:snap.afxT||0,pw:snap.pw||0,core:snap.core??1,S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
  {const pool=GOALS.slice().sort(()=>R()-.5).slice(0,2);G.goals=pool.map(g=>({...g,p:0,done:0}));}
  if(snap&&snap.bonus)G.picks+=snap.bonus;
  mctx.clearRect(0,0,mask.width,mask.height);
 }
-const snapOf=()=>({king:G.king,afxNext:G.afxNext??null,K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},AH:{...(G.AH||{})},afxT:G.afxT||0,pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max-mu('hp')*6});
+const snapOf=()=>({king:G.king,afxNext:G.afxNext??null,K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},AH:{...(G.AH||{})},afxT:G.afxT||0,pw:G.pw||0,core:G.core||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max-mu('hp')*6});
 const SKMAX=10,rl=id=>G.S[id]||0,effL=(id,r)=>{if(!r)return 0;const m=(effL.M||(effL.M=Object.fromEntries(SK.map(x=>[x.id,x.max]))))[id]||5;return 1+(Math.min(r,SKMAX)-1)*(m-1)/(SKMAX-1)},lvl=id=>effL(id,G.S[id]||0),fmtN=t=>typeof t==='string'?t.replace(/\d+\.\d{2,}/g,n=>(+n).toFixed(1).replace(/\.0$/,'')):t;
 const auraR=()=>(Math.min(210,132+G.eaten*.35)+16*lvl('rot'))*(G.aura==='blood'?.85:1)*(1+.05*afx('giant'));
 const rule=x=>G.rules.has(x)||G.cr===x;
@@ -437,13 +443,13 @@ function spawn(k,x,y){
  const D={fairy:{hp:10,sp:36,r:10,dmg:0},thrall:{hp:34,sp:48,r:13,dmg:12},bat:{hp:8,sp:95,r:8,dmg:6},skel:{hp:30,sp:54,r:11,dmg:9},queen:{hp:540,sp:42,r:30,dmg:15},lich:{hp:760,sp:33,r:28,dmg:18},angel:{hp:950,sp:50,r:28,dmg:20},fq:{hp:2600,sp:28,r:32,dmg:0},lord:{hp:3200,sp:42,r:36,dmg:24},end:{hp:5200,sp:56,r:36,dmg:36},titan:{hp:950,sp:30,r:34,dmg:24},ghoul:{hp:45,sp:96,r:11,dmg:12},golem:{hp:170,sp:26,r:17,dmg:18},wisp:{hp:40,sp:40,r:10,dmg:8},templar:{hp:820,sp:46,r:30,dmg:18},vine:{hp:60,sp:0,r:14,dmg:10},naiad:{hp:40,sp:72,r:11,dmg:10},snow:{hp:50,sp:40,r:14,dmg:12},snowlet:{hp:18,sp:64,r:9,dmg:6},crow:{hp:70,sp:0,r:13,dmg:14},paladin:{hp:110,sp:44,r:14,dmg:16},priest:{hp:60,sp:36,r:12,dmg:6},trap:{hp:90,sp:0,r:16,dmg:14},keeper:{hp:80,sp:38,r:13,dmg:12},fknight:{hp:70,sp:58,r:12,dmg:12},seed:{hp:80,sp:0,r:13,dmg:0},shadow:{hp:380,sp:62,r:15,dmg:18}}[k];
  if(x===undefined)[x,y]=edgePos();
  const cm=CM(),boss=D.r>=24;D.hp*=dif().hp*(1+.25*aby())*(1+.15*(G.curse||0));D.dmg*=dif().dmg*(1+.15*(G.curse||0));D.hp*=k==='fairy'?1+.12*G.ci:boss?(1+1.1*G.ci)*(1+Math.min(5,.035*(G.lv-1))):cm;if(boss)D.dmg*=1+Math.min(2,.012*(G.lv-1));else if(k!=='fairy'){D.hp*=1+Math.min(3,.025*(G.lv-1));D.dmg*=1+Math.min(1.5,.012*(G.lv-1))}if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;if(boss&&G.ci===0){D.hp*=.7;D.dmg*=.65}if(boss&&G.ci===1){D.hp*=1.5;D.dmg*=1.25}
- if(k==='thrall'||k==='skel'||k==='bat')D.hp*=1+G.t/150;if(k==='thrall'||k==='skel')D.dmg*=1+G.t/300;
+ if(k==='thrall'||k==='skel'||k==='bat')D.hp*=1+G.t/150;if(k!=='fairy'){if(G.F)D.hp*=1+.08*Object.keys(G.F).length;const tm=TIER();D.hp*=tm.hp;D.dmg*=tm.dmg}if(k==='thrall'||k==='skel')D.dmg*=1+G.t/300;
  const e={k,x,y,...D,fz:0,max:D.hp,st:'pure',mt:0,ph:R()*10,fl:0,oc:0,cd:2,cd2:5,cd3:9};
  if(!(D.r>=24)&&k!=='fairy'&&k!=='bat'&&k!=='snowlet'&&G.t>20&&R()<.025+.003*G.ci){e.elite=['split','fast','shield','regen'][R()*4|0];e.max=e.hp=e.hp*4;e.r*=1.35;e.dmg*=1.4;if(e.elite==='fast')e.sp*=1.6;Music.sfx('elite')}if(rule('halo')&&(k==='fairy'||k==='fknight'))e.halo=1;
  G.es.push(e);return e;
 }
 function spawning(dt){
- const P=G.P,t=G.t,s=G.sp,n=G.es.length,q=(G.boss?.7:1)*(1+.28*G.ci);
+ const P=G.P,t=G.t,s=G.sp,n=G.es.length,q=(G.boss?.7:1)*(1+.28*G.ci)*TIER().q;
  if(n<Math.min(560,380+25*G.ci)){
   s.f+=dt*q*(1.6+t/RUN*6.5)*(rule('night')?.7:1);while(s.f>=1){s.f--;spawn('fairy')}
   const fo=CH[G.ci].foe;if(fo.length&&t>6){G.foeT-=dt*q*(.4+t/RUN*.8);while(G.foeT<=0){G.foeT+=1;spawn(fo[R()*fo.length|0])}}
@@ -451,10 +457,11 @@ function spawning(dt){
   if(G.ci>=7||BOSS.some((b,i)=>i<G.bi&&b.k==='lich')){s.s+=dt*q*1.1;while(s.s>=1){s.s--;spawn('skel')}}
  }
  if(G.rules.has('chaos')){G.crT-=dt;if(G.crT<=0){G.crT=30;let n;do n=CR[R()*CR.length|0];while(n===G.cr);G.cr=n;say('規則崩壞：'+CRN[n])}G.shT-=dt;if(G.shT<=0){G.shT=35;spawn('shadow');say('魔王之影出現了：它會用你的招式')}}
- if(G.rules.has('bossrush')&&t<160){G.rushT=(G.rushT??3)-dt;const alive=G.es.filter(e=>!e.dead&&isBoss(e)).length;if(G.rushT<=0&&alive<7){G.rushT=10;const pool=['queen','lich','angel','templar','titan','lord'],k=pool[R()*pool.length|0],a=R()*TAU,e=spawn(k,clamp(G.P.x+Math.cos(a)*320,60,WORLD-60),clamp(G.P.y+Math.sin(a)*320,60,WORLD-60));e.b={k,...BT[k]};bossPic(k);say('魔將降臨：'+BT[k].n);shake=.4}}
+ if(G.rules.has('bossrush')&&t<160){G.rushT=(G.rushT??3)-dt;const alive=G.es.filter(e=>!e.dead&&isBoss(e)).length;if(G.rushT<=0&&alive<3){G.rushT=15;/* v1.28 萬魔殿：每 15 秒一位、同時最多 3 位 */const pool=['queen','lich','angel','templar','titan','lord'],k=pool[R()*pool.length|0],a=R()*TAU,e=spawn(k,clamp(G.P.x+Math.cos(a)*320,60,WORLD-60),clamp(G.P.y+Math.sin(a)*320,60,WORLD-60));e.b={k,...BT[k]};bossPic(k);say('魔將降臨：'+BT[k].n);shake=.4}}
  if(rule('bloodmoon')){G.bmT=(G.bmT??15)-dt;if(G.bmT<=0){G.bmT=25;G.bm=10;say('血月升起：敵人變快變兇！')}}if(G.bm>0)G.bm-=dt;
  if(rule('thunder')){G.thT=(G.thT??2)-dt;if(G.thT<=0){G.thT=2.5;const a=R()*TAU,q=R()*150;G.ice.push({x:P.x+Math.cos(a)*q,y:P.y+Math.sin(a)*q,r:46,t:0,zap:1})}}
- if(rule('void')){G.vT=(G.vT??6)-dt;if(G.vT<=0){G.vT=12;const a=R()*TAU;(G.wells=G.wells||[]).push({x:clamp(P.x+Math.cos(a)*200,60,WORLD-60),y:clamp(P.y+Math.sin(a)*200,60,WORLD-60),t:8});say('虛空漩渦出現了')}}
+ if(G.ci>=6&&G.boss&&!G.boss.dead){G.slT=(G.slT??8)-dt;if(G.slT<=0){G.slT=G.boss.hp<G.boss.max*.5?9:12;G.ice.push({x:P.x,y:P.y,r:120,t:0,slam:1});if(!G.slSaid){G.slSaid=1;say(G.boss.b.n+'蓄力重擊：快離開紅圈！')}}}
+  if(rule('void')){G.vT=(G.vT??6)-dt;if(G.vT<=0){G.vT=12;const a=R()*TAU;(G.wells=G.wells||[]).push({x:clamp(P.x+Math.cos(a)*200,60,WORLD-60),y:clamp(P.y+Math.sin(a)*200,60,WORLD-60),t:8});say('虛空漩渦出現了')}}
  if(G.wells){for(const w of G.wells){w.t-=dt;const dd=hyp(w.x-P.x,w.y-P.y);if(dd<280&&dd>4&&G.fly<=0){P.x+=(w.x-P.x)/dd*75*dt;P.y+=(w.y-P.y)/dd*75*dt}if(dd<40){w.hT=(w.hT||0)-dt;if(w.hT<=0){w.hT=.5;hurtP(10)}}}G.wells=G.wells.filter(w=>w.t>0)}
  if(rule('moon')){G.moonT=(G.moonT??25)-dt;if(G.moonT<=0){G.moonT=35;G.dark=8;say('月亮被雲遮住了')}}
  if(rule('storm')){G.stT=(G.stT??20)-dt;if(G.stT<=0){G.stT=40;G.storm=8;say('落葉風暴來了')}}
@@ -465,9 +472,11 @@ function spawning(dt){
 }
 
 /* ---------- combat ---------- */
-function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
+/* v1.25 後期平衡：回血隨章節遞減、每秒上限 3% 最大生命、聖痕時無法回血；魔將吞噬獎勵不受限 */
+const healMul=()=>G.ci>=10?.5:G.ci>=9?.65:G.ci>=6?.8:1;
+function heal(v,free){if(!free){if((G.noHeal||0)>G.t)return 0;v*=healMul();const cap=.045*G.P.max;G.hbud=Math.min(G.hbud??cap,cap);v=Math.min(v,G.hbud);G.hbud-=v}v=Math.max(0,Math.min(v,G.P.max-G.P.hp));G.P.hp+=v;return v}
 function steal(v){G.hpool=(G.hpool||0)+v}
-function stealTick(dt){G.hpT=(G.hpT??1.5)-dt;if(G.hpT<=0){G.hpT=1.5;const v=(G.hpool||0)*.5;G.hpool=0;if(v>=.5&&G.P.hp<G.P.max){heal(v);G.fx.push({txt:'+'+Math.round(v),x:G.P.x,y:G.P.y-30,vx:0,vy:-40,t:0,life:.8,c:'#7cff8a',sz:15})}}}
+function stealTick(dt){G.hbud=Math.min(.045*G.P.max,(G.hbud??.045*G.P.max)+.03*G.P.max*dt);G.hpT=(G.hpT??1.5)-dt;if(G.hpT<=0){G.hpT=1.5;if(G.es.some(o=>!o.dead&&o.k==='priest'&&hyp(o.x-G.P.x,o.y-G.P.y)<200)){if((G.noHeal||0)<G.t){G.fx.push({txt:'聖痕：無法回血',x:G.P.x,y:G.P.y-44,vx:0,vy:-30,t:0,life:1.2,c:'#ffe7a0',sz:15})}G.noHeal=G.t+5}const v0=(G.hpool||0)*.5;G.hpool=0;const v=v0>=.5&&G.P.hp<G.P.max?heal(v0):0;if(v>=.5){G.fx.push({txt:'+'+Math.round(v),x:G.P.x,y:G.P.y-30,vx:0,vy:-40,t:0,life:.8,c:'#7cff8a',sz:15})}}}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
 function hurt(e,d,silent){if(e.dead)return;d*=(1+.03*mu('atk'))*(1+.15*zf('z_bloodgod'))*(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15*fl('a_behead'))d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2*fl('a_behead'):0);if(cr&&R()<cr){d*=2+zf('z_reaper');e.crit=1;if(afu('a_blood')){steal(2*fl('a_blood'));for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5*fl('a_blood');if(o.hp<=0)kill(o)}}}if(afx('vamp'))steal(d*.005*afx('vamp')*(1+zf('z_bloodgod')))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci*(G.king==='ice'?2:1))ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))steal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
@@ -489,11 +498,12 @@ function kill(e){
  if(e===G.boss){G.boss=null;if(G.bi<BOSS.length)G.nextAt=Math.max(BOSS[G.bi].at,G.t+(BOSS[G.bi].k==='lord'?10:14));say(e.b.n+'倒下了，走過去吞噬！');shake=.5;G.eb=[]}
 }
 function thornBurst(){const r=128*(1+fl('a_storm')),dm=30*afx('thorn');for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-G.P.x,o.y-G.P.y)<r+o.r)hurt(o,dm);G.fx.push({ring:1,x:G.P.x,y:G.P.y,r,t:0,life:.3,c:'#ff9a40'})}
+function slamHit(){const P=G.P;if(P.inv>0||G.fly>0||state!=='play')return;P.hp-=P.max*.35*dif().dmg;P.inv=.6;shake=Math.max(shake,.4);Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;G.fx.push({txt:'重擊！',x:P.x,y:P.y-40,vx:0,vy:-40,t:0,life:.9,c:'#ff5060',sz:18});if(P.hp<=0){P.hp=0;finish(false)}}
 function hurtP(d){
  const P=G.P;if(P.inv>0||G.fly>0||state!=='play')return;
  if(G.R&&G.R.templar&&(G.shield||0)>0){G.shield=0;P.inv=.4;G.fx.push({ring:1,x:P.x,y:P.y,r:40,t:0,life:.3,c:'#f4d27a'});return}
  if(G.R&&G.R.lich&&(G.frostCd||0)<=G.t){G.frostCd=G.t+4;for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-P.x,o.y-P.y)<140)ice(o,1)}
- d*=dif().dmg*(1-.02*mu('arm'))*(1-.15*zf('z_eternal'))*(1+.25*aby());Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
+ d*=dif().dmg*(1-.02*mu('arm'))*(1-.15*zf('z_eternal'))*(1+.25*aby())*(G.aura==='blood'?1.25:1);Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
  P.hp-=d*Math.max(.4,1-.05*lvl('petal')-(G.F.holyward?.1:0)-.03*afx('ward'));if(afx('thorn'))thornBurst();P.inv=.6;shake=Math.max(shake,.15);
  if(P.hp<=0){P.hp=0;finish(false)}
 }
@@ -563,7 +573,7 @@ function chests(dt){
 function eat(m){
  const P=G.P;
  if(m.tag[0]==='K'){addCrystal(m.el,m.v);for(let i=0;i<4;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,t:0,life:.3,c:RC[m.tag],s:2.5})}return}
- if(m.tag==='X'){if(SV.col)SV.col.b[m.b.k]=1;if(RELIC[m.b.k]&&!(G.R&&G.R[m.b.k])){G.R=G.R||{};G.R[m.b.k]=1;setTimeout(()=>say('獲得遺物：'+RELIC[m.b.k].n+'——'+RELIC[m.b.k].d),1400)}if(m.b.k==='end'&&G.ci===CH.length-1){finish(true,SV.endSt);return}if(m.b.k==='end'){G.xp+=20;heal(100);vacuum(1e9)}else if(m.b.k==='lord'){G.xp+=12;heal(80);vacuum(1e9);if(m.b.last)say('凋零魔將倒下了……但世界的盡頭還很遠')}else if(m.b.k==='fq'){SV.endSt=m.st;persist();G.xp+=10;heal(50);vacuum(1e9);say('吞下了仙后……花園深淵裡，有東西要誕生了')}else{G.xp+=6;heal(30);vacuum(1e9);if(lvl(m.b.pick[0])<1||lvl(m.b.pick[1])<1)G.abil.push(m.b);else{G.picks++;say('吞噬了'+m.b.n+'：兩種能力你都有了，改為升級一次')}}if(m.b.last)G.clear=1}
+ if(m.tag==='X'){if(SV.col)SV.col.b[m.b.k]=1;if(RELIC[m.b.k]&&!(G.R&&G.R[m.b.k])){G.R=G.R||{};G.R[m.b.k]=1;setTimeout(()=>say('獲得遺物：'+RELIC[m.b.k].n+'——'+RELIC[m.b.k].d),1400)}if(G.ci>=4){G.core=(G.core||0)+1;setTimeout(()=>say('獲得融合核心（持有 '+G.core+' 個），融合技能時會用掉一個'),2600)}if(m.b.k==='end'&&G.ci===CH.length-1){finish(true,SV.endSt);return}if(m.b.k==='end'){G.xp+=20;heal(100,1);vacuum(1e9)}else if(m.b.k==='lord'){G.xp+=12;heal(80,1);vacuum(1e9);if(m.b.last)say('凋零魔將倒下了……但世界的盡頭還很遠')}else if(m.b.k==='fq'){SV.endSt=m.st;persist();G.xp+=10;heal(50,1);vacuum(1e9);say('吞下了仙后……花園深淵裡，有東西要誕生了')}else{G.xp+=6;heal(30,1);vacuum(1e9);if(lvl(m.b.pick[0])<1||lvl(m.b.pick[1])<1)G.abil.push(m.b);else{G.picks++;say('吞噬了'+m.b.n+'：兩種能力你都有了，改為升級一次')}}if(m.b.last)G.clear=1}
  if(afu('a_feast'))steal(fl('a_feast'));Music.sfx('eat');if(G.R&&G.R.queen)steal(.5);
  const xg=(1+.1*afx('greed'))*(1+.04*mu('xp'))/(1+.12*G.ci);
  if(m.tag==='G')G.xp+=m.v*xg;else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*xg;if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
@@ -581,10 +591,10 @@ function openPick(){joy=null;keys.clear();
  else{
   const A=SK.filter(s=>!s.sig&&s.a&&lvl(s.id)).length,N=SK.filter(s=>!s.sig&&!s.a&&lvl(s.id)).length;
   const pool=SK.filter(s=>rl(s.id)<SKMAX&&(lvl(s.id)||(!s.sig&&(s.a?A<4:N<4)))),tot=G.c.L+G.c.D+G.c.B+G.c.I;cards=[];
-  const fuOk=!G.daily&&G.lv>=50&&Object.keys(G.F).length<1+Math.floor((G.lv-50)/5),fus=FUSE.filter(f=>fuOk&&!G.F[f.id]&&f.need.every((i,j)=>lvl(i)>=(f.lv?f.lv[j]:2))).sort(()=>R()-.5).slice(0,2),fu=fus[0];fus.forEach(f=>cards.push({...f,t:f.evo?'E':'X',fuse:1}));
+  const fuN=Object.keys(G.F).length,fuOk=!G.daily&&G.lv>=50&&fuN<1+Math.floor((G.lv-50)/5)&&fuN<fuseCap()&&(G.core||0)>0,fus=FUSE.filter(f=>fuOk&&!G.F[f.id]&&!(LATE_FU.includes(f.id)&&G.ci<7)&&f.need.every((i,j)=>lvl(i)>=(f.lv?f.lv[j]:2))).sort(()=>R()-.5).slice(0,2),fu=fus[0];fus.forEach(f=>cards.push({...f,t:f.evo?'E':'X',fuse:1}));
   const w=s=>1+(s.t==='N'?.25:G.c[s.t]/(tot||1))*5+(s.sig?2.2:lvl(s.id)?.8:0);
   while(cards.length<3&&pool.length){let sum=pool.reduce((a,s)=>a+w(s),0),r=R()*sum,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}cards.push(pool.splice(i,1)[0])}
-  h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。'+(G.lv<50?'技能融合在 Lv 50 開放。':'下一次技能融合：Lv '+(50+5*Object.keys(G.F).length)+'。');
+  h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。'+(G.ci<4&&!G.daily?'技能融合從第 5 章開始開放。':G.lv<50?'技能融合在 Lv 50 開放。':'下一次技能融合：Lv '+(50+5*Object.keys(G.F).length)+'。')+(G.lv>=50&&!G.daily&&G.ci>=4?`融合核心 ${G.core||0} 個（打倒魔將取得），本章最多融合 ${fuseCap()>=99?'不限':fuseCap()+' 種'}。`:'');
  }
  let skC=null;if(!ab&&!G.daily&&G.lv>=30&&cards.length&&!cards.some(c=>c.fuse)){if(G.afxNext==null)G.afxNext=30;if(G.lv>=G.afxNext){skC=cards;cards=[]}}
  if(!cards.length&&!ab){if(G.afxNext==null)G.afxNext=Math.max(30,G.lv);const owed=G.lv>=G.afxNext?1:0;
@@ -612,7 +622,7 @@ function openReplace(c){
 function choose(i){
  const c=cards[i];if(!c||state!=='pick')return;
  if(G.abil.length){G.abil.shift();G.S[c.id]=Math.max(1,rl(c.id)+(rl(c.id)?1:0));say('獲得能力：'+c.n)}
- else{if(c.afx&&!c.need&&!c.rep&&!afxV(c.id)&&heldA()>=aMax()){openReplace(c);return}G.picks--;if(c.rep){G.A=G.A||{};delete G.A[c.old];for(const f of AFU)if(G.A[f.id]&&!f.need.every(i=>afx(i)>0))delete G.A[f.id];G.A[c.rep]=1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say(`詞條替換：${AFX.find(a=>a.id===c.old).n} → ${AFX.find(a=>a.id===c.rep).n}`)}else if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.fup){G.A[c.id]++;say(`詞條融合升級：${c.n}`)}else if(c.need){G.A[c.id]=1;for(const i of c.need)delete G.A[i];say('詞條融合：'+c.n+'（原本的兩個詞條已合而為一）');shake=.4}else{G.A[c.id]=afxV(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_skipR'){G.pw=(G.pw||0)+1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say('保留詞條，魔王之力 +1%')}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=rl(c.id)+1;if(c.id==='body'){G.P.max+=8;heal(8)}if(c.id==='grace')G.P.max+=4}}
+ else{if(c.afx&&!c.need&&!c.rep&&!afxV(c.id)&&heldA()>=aMax()){openReplace(c);return}G.picks--;if(c.rep){G.A=G.A||{};delete G.A[c.old];for(const f of AFU)if(G.A[f.id]&&!f.need.every(i=>afx(i)>0))delete G.A[f.id];G.A[c.rep]=1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say(`詞條替換：${AFX.find(a=>a.id===c.old).n} → ${AFX.find(a=>a.id===c.rep).n}`)}else if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.fup){G.A[c.id]++;say(`詞條融合升級：${c.n}`)}else if(c.need){G.A[c.id]=1;for(const i of c.need)delete G.A[i];say('詞條融合：'+c.n+'（原本的兩個詞條已合而為一）');shake=.4}else{G.A[c.id]=afxV(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_skipR'){G.pw=(G.pw||0)+1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say('保留詞條，魔王之力 +1%')}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;G.core=Math.max(0,(G.core||0)-1);say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=rl(c.id)+1;if(c.id==='body'){G.P.max+=8;heal(8)}if(c.id==='grace')G.P.max+=4}}
  G.P.inv=Math.max(G.P.inv,.8);$('pick').hidden=true;state='play';
 }
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)choose(+b.dataset.i)});
@@ -627,7 +637,7 @@ function update(dt){
  if(joy&&joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,l=hyp(dx,dy);if(l>8){mx=dx/Math.max(l,50);my=dy/Math.max(l,50)}}
  const ml=hyp(mx,my);
  const inLake=rule('lake')&&hyp(P.x-1200,P.y-1200)<282&&G.fly<=0;
- {const sp=128*(1+.08*lvl('wings')+.1*lvl('flight')+(G.R&&G.R.angel?.06:0)+(G.F.stormwing?.15:0))*(G.fly<=0&&G.ice.some(i=>i.t>1.1&&hyp(i.x-P.x,i.y-P.y)<i.r)?.55:1)*(inLake?.6:1);const k=Math.min(1,ml);
+ {const sp=128*(1+.08*lvl('wings')+.1*lvl('flight')+(G.R&&G.R.angel?.06:0)+(G.F.stormwing?.15:0))*(G.fly<=0&&G.ice.some(i=>!i.slam&&i.t>1.1&&hyp(i.x-P.x,i.y-P.y)<i.r)?.55:1)*(inLake?.6:1);const k=Math.min(1,ml);
   const tx=ml>0?mx/ml*sp*k:0,ty=ml>0?my/ml*sp*k:0,a=rule('ice')&&G.fly<=0?1-Math.exp(-2.2*dt):1;G.vx+=(tx-G.vx)*a;G.vy+=(ty-G.vy)*a;
   P.x=clamp(P.x+G.vx*dt,40,WORLD-40);P.y=clamp(P.y+G.vy*dt,40,WORLD-40);if(ml>0&&!G.slash.length)P.face=Math.atan2(my,mx)}
  stealTick(dt);if(inLake)heal(3*dt);
@@ -759,7 +769,7 @@ function update(dt){
  const cell=new Map(),CS=40;
  for(const e of G.es){if(e.dead)continue;const k=(e.x/CS|0)*1000+(e.y/CS|0);let a=cell.get(k);if(!a)cell.set(k,a=[]);a.push(e)}
  for(const e of G.es){if(e.dead)continue;const cx=e.x/CS|0,cy=e.y/CS|0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=cell.get((cx+i)*1000+cy+j);if(!a)continue;for(const o of a){if(o===e)continue;const dx=e.x-o.x,dy=e.y-o.y,d=hyp(dx,dy),m=e.r+o.r;if(d>0&&d<m){const push=(m-d)*.25,wE=isBoss(o)?1:isBoss(e)?0:.5;e.x+=dx/d*push*wE*2;e.y+=dy/d*push*wE*2}}}}
- for(const i of G.ice){const b=i.t;i.t+=dt;if(b<1.1&&i.t>=1.1&&hyp(i.x-P.x,i.y-P.y)<i.r+6)hurtP((i.zap?18:i.dark?20:16)*(1+.2*G.ci))}G.ice=G.ice.filter(i=>i.t<3.6);
+ for(const i of G.ice){const b=i.t;i.t+=dt;if(b<1.1&&i.t>=1.1&&hyp(i.x-P.x,i.y-P.y)<i.r+6){if(i.slam)slamHit();else hurtP((i.zap?18:i.dark?20:16)*(1+.2*G.ci)*TIER().dmg)}}G.ice=G.ice.filter(i=>i.t<3.6);
  attacks(dt);
  // projectiles
  for(const b of G.pb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(const e of G.es){if(e.dead||b.hit.has(e)||b.pierce<=0)continue;if(hyp(e.x-b.x,e.y-b.y)<e.r+b.r){b.hit.add(e);b.pierce--;if(b.fz)ice(e,b.fz);hurt(e,b.dmg)}}}
@@ -803,7 +813,7 @@ function drawWorld(){
  for(const m of G.rem){if(m.x<cam.x-40||m.x>cam.x+W+40||m.y<cam.y-40||m.y>cam.y+H+40)continue;const x=X(m.x),y=Y(m.y),c=RC[m.tag],s=m.tag==='X'?14:m.tag==='C'||m.tag[0]==='K'?8:6,fade=m.pull?1:Math.min(1,((m.tag==='X'?60:40)-m.t)/3);ctx.globalAlpha=Math.max(.2,fade);const g=ctx.createRadialGradient(x,y,0,x,y,s*2.4);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;circ(ctx,x,y,s*2.4);ctx.fill();ctx.fillStyle=c;circ(ctx,x,y+Math.sin(G.t*4+m.x)*2,s*.55);ctx.fill();ctx.globalAlpha=1}
  for(const c of G.ch)chest(X(c.x),Y(c.y));
  for(const v of G.ev||[]){const x=X(v.x),y=Y(v.y),c={altar:'#e0505c',merchant:'#ffd040',curse:'#a060ff'}[v.k],g=ctx.createRadialGradient(x,y,4,x,y,56);g.addColorStop(0,c+'aa');g.addColorStop(1,c+'00');ctx.fillStyle=g;circ(ctx,x,y,56);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x+16,y+12);ctx.lineTo(x-16,y+12);ctx.closePath();ctx.fill();ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText({altar:'祭壇',merchant:'商人',curse:'詛咒'}[v.k],x,y+30);ctx.textAlign='start'}
- for(const i of G.ice){const x=X(i.x),y=Y(i.y);if(i.zap){if(i.t<1.1){ctx.fillStyle='rgba(255,224,64,.18)';circ(ctx,x,y,i.r);ctx.fill();ctx.strokeStyle='#ffe040';ctx.lineWidth=2;circ(ctx,x,y,i.r*i.t/1.1);ctx.stroke()}else if(i.t<1.35){ctx.strokeStyle='#fffbe0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x,y-H);ctx.lineTo(x+10,y-H*.6);ctx.lineTo(x-8,y-H*.3);ctx.lineTo(x,y);ctx.stroke()}}else if(i.t<1.1){ctx.fillStyle=i.dark?'rgba(150,60,200,.2)':'rgba(120,205,240,.18)';circ(ctx,x,y,i.r);ctx.fill();ctx.fillStyle=i.dark?'rgba(190,90,255,.45)':'rgba(150,225,255,.4)';circ(ctx,x,y,i.r*i.t/1.1);ctx.fill();ctx.strokeStyle=i.dark?'#e0b0ff':'#d6f6ff';ctx.lineWidth=2;circ(ctx,x,y,i.r);ctx.stroke()}else if(i.dark){ctx.globalAlpha=Math.min(1,3.6-i.t)*.7;ctx.fillStyle='#3a1a4a';circ(ctx,x,y,i.r);ctx.fill();ctx.globalAlpha=1}else{ctx.globalAlpha=Math.min(1,3.6-i.t)*.75;ctx.fillStyle='#bdeafa';circ(ctx,x,y,i.r);ctx.fill();ctx.fillStyle='#eafaff';for(let a=0;a<6;a++){const t=a*TAU/6+i.x;ctx.beginPath();ctx.moveTo(x+Math.cos(t)*i.r*.9,y+Math.sin(t)*i.r*.9);ctx.lineTo(x+Math.cos(t+.25)*i.r*.4,y+Math.sin(t+.25)*i.r*.4);ctx.lineTo(x+Math.cos(t-.25)*i.r*.4,y+Math.sin(t-.25)*i.r*.4);ctx.closePath();ctx.fill()}ctx.globalAlpha=1}}
+ for(const i of G.ice){const x=X(i.x),y=Y(i.y);if(i.slam){if(i.t<1.1){ctx.fillStyle='rgba(255,40,60,.16)';circ(ctx,x,y,i.r);ctx.fill();ctx.strokeStyle='#ff3040';ctx.lineWidth=3;circ(ctx,x,y,i.r);ctx.stroke();ctx.lineWidth=2;circ(ctx,x,y,i.r*i.t/1.1);ctx.stroke()}else if(i.t<1.5){ctx.fillStyle=`rgba(255,60,70,${(.55*(1.5-i.t)/.4).toFixed(3)})`;circ(ctx,x,y,i.r);ctx.fill()}continue}if(i.zap){if(i.t<1.1){ctx.fillStyle='rgba(255,224,64,.18)';circ(ctx,x,y,i.r);ctx.fill();ctx.strokeStyle='#ffe040';ctx.lineWidth=2;circ(ctx,x,y,i.r*i.t/1.1);ctx.stroke()}else if(i.t<1.35){ctx.strokeStyle='#fffbe0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x,y-H);ctx.lineTo(x+10,y-H*.6);ctx.lineTo(x-8,y-H*.3);ctx.lineTo(x,y);ctx.stroke()}}else if(i.t<1.1){ctx.fillStyle=i.dark?'rgba(150,60,200,.2)':'rgba(120,205,240,.18)';circ(ctx,x,y,i.r);ctx.fill();ctx.fillStyle=i.dark?'rgba(190,90,255,.45)':'rgba(150,225,255,.4)';circ(ctx,x,y,i.r*i.t/1.1);ctx.fill();ctx.strokeStyle=i.dark?'#e0b0ff':'#d6f6ff';ctx.lineWidth=2;circ(ctx,x,y,i.r);ctx.stroke()}else if(i.dark){ctx.globalAlpha=Math.min(1,3.6-i.t)*.7;ctx.fillStyle='#3a1a4a';circ(ctx,x,y,i.r);ctx.fill();ctx.globalAlpha=1}else{ctx.globalAlpha=Math.min(1,3.6-i.t)*.75;ctx.fillStyle='#bdeafa';circ(ctx,x,y,i.r);ctx.fill();ctx.fillStyle='#eafaff';for(let a=0;a<6;a++){const t=a*TAU/6+i.x;ctx.beginPath();ctx.moveTo(x+Math.cos(t)*i.r*.9,y+Math.sin(t)*i.r*.9);ctx.lineTo(x+Math.cos(t+.25)*i.r*.4,y+Math.sin(t+.25)*i.r*.4);ctx.lineTo(x+Math.cos(t-.25)*i.r*.4,y+Math.sin(t-.25)*i.r*.4);ctx.closePath();ctx.fill()}ctx.globalAlpha=1}}
  // enemies
  const vis=e=>e.x>cam.x-60&&e.x<cam.x+W+60&&e.y>cam.y-60&&e.y<cam.y+H+60;
  for(const e of G.es){if(!vis(e))continue;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X(e.x)+3,Y(e.y)+e.r*.9,e.r*.9,e.r*.38,0,0,TAU);ctx.fill()}
@@ -1160,7 +1170,7 @@ function chapterClear(){
  G.clear=0;state='end';$('pz').hidden=true;
  const ci=G.ci,nx=ci+1;SV.unlocked=Math.max(SV.unlocked,nx);if(ci===5&&!SV.blood){SV.blood=1;say('解鎖新魔氣：血之魔氣')}SV.run={ci:nx,snap:snapOf()};persist();
  $('endT').textContent=`第${NUM[ci]}章　${CH[ci].n}　通關！`;SV.frag=SV.frag||[];if(!SV.frag.includes(ci))SV.frag.push(ci);
- $('endP').textContent=`能力和等級會帶到下一章，但下一章的敵人也會更強。${ci===5?'\n解鎖了「血之魔氣」：魔氣圈縮小 15%，但圈內敵人會持續受傷，圈內擊殺會回血，仙女變異更快。可在標題畫面或下面的按鈕切換。':''}\n下一章：第${NUM[nx]}章「${CH[nx].n}」——${CH[nx].d}`;$('auraBtn').hidden=!SV.blood;auraLabel();
+ $('endP').textContent=`能力和等級會帶到下一章，但下一章的敵人也會更強。${ci===5?'\n解鎖了「血之魔氣」：魔氣圈縮小 15%，但圈內敵人會持續受傷，圈內擊殺會回血，仙女變異更快；代價是受到的傷害 +25%。可在標題畫面或下面的按鈕切換。':''}\n下一章：第${NUM[nx]}章「${CH[nx].n}」——${CH[nx].d}`;$('auraBtn').hidden=!SV.blood;auraLabel();
  $('endS').innerHTML=`<div style="grid-column:1/-1" class="frag"><b>記憶碎片 ${ci+1}／${CH.length}</b><br>${FRAG[ci].replace(/\n/g,'<br>')}</div>`+[[fmt(G.t),'時間'],[G.eaten,'總吞噬'],['Lv '+G.lv,'等級'],[Object.keys(G.S).length,'技能數'],...(G.goals||[]).map(g=>[g.done?'✓':'✗',g.n])].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')+(bonus?`<div><b>+${bonus}</b>下一章開始時的免費升級</div>`:'');SV.run.snap.bonus=bonus;{const g=gainGem(8+ci*3);$('endS').innerHTML+=`<div><b>+${g}</b>魔晶</div>`}if((G.goals||[]).filter(g=>g.done).length>=2)unl('goals');if((G.goals||[]).some(g=>g.id==='nohit'&&g.done))unl('nohit');persist();
  $('next2').hidden=false;$('next2').textContent=`前往第${NUM[nx]}章`;$('again').textContent='回到標題';$('again').dataset.m='title';
  $('end').hidden=false;$('next2').focus();
