@@ -369,7 +369,7 @@ function spawn(k,x,y){
  if(G.rules.has('bossrush')&&!['queen','lich','angel','fq','lord','end','templar','titan'].includes(k))return{dead:true,b:{}};
  const D={fairy:{hp:10,sp:36,r:10,dmg:0},thrall:{hp:34,sp:48,r:13,dmg:12},bat:{hp:8,sp:95,r:8,dmg:6},skel:{hp:30,sp:54,r:11,dmg:9},queen:{hp:540,sp:42,r:30,dmg:15},lich:{hp:760,sp:33,r:28,dmg:18},angel:{hp:950,sp:50,r:28,dmg:20},fq:{hp:2600,sp:28,r:32,dmg:0},lord:{hp:3200,sp:42,r:36,dmg:24},end:{hp:5200,sp:56,r:36,dmg:36},titan:{hp:950,sp:30,r:34,dmg:24},ghoul:{hp:45,sp:96,r:11,dmg:12},golem:{hp:170,sp:26,r:17,dmg:18},wisp:{hp:40,sp:40,r:10,dmg:8},templar:{hp:820,sp:46,r:30,dmg:18},vine:{hp:60,sp:0,r:14,dmg:10},naiad:{hp:40,sp:72,r:11,dmg:10},snow:{hp:50,sp:40,r:14,dmg:12},snowlet:{hp:18,sp:64,r:9,dmg:6},crow:{hp:70,sp:0,r:13,dmg:14},paladin:{hp:110,sp:44,r:14,dmg:16},priest:{hp:60,sp:36,r:12,dmg:6},trap:{hp:90,sp:0,r:16,dmg:14},keeper:{hp:80,sp:38,r:13,dmg:12},fknight:{hp:70,sp:58,r:12,dmg:12},seed:{hp:80,sp:0,r:13,dmg:0},shadow:{hp:380,sp:62,r:15,dmg:18}}[k];
  if(x===undefined)[x,y]=edgePos();
- const cm=CM(),boss=D.r>=24;D.hp*=dif().hp*(1+.15*(G.curse||0));D.dmg*=dif().dmg*(1+.15*(G.curse||0));D.hp*=k==='fairy'?1+.12*G.ci:boss?(1+1.1*G.ci)*(1+Math.min(5,.035*(G.lv-1))):cm;if(boss)D.dmg*=1+Math.min(2,.012*(G.lv-1));if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;
+ const cm=CM(),boss=D.r>=24;D.hp*=dif().hp*(1+.15*(G.curse||0));D.dmg*=dif().dmg*(1+.15*(G.curse||0));D.hp*=k==='fairy'?1+.12*G.ci:boss?(1+1.1*G.ci)*(1+Math.min(5,.035*(G.lv-1))):cm;if(boss)D.dmg*=1+Math.min(2,.012*(G.lv-1));else if(k!=='fairy'){D.hp*=1+Math.min(3,.025*(G.lv-1));D.dmg*=1+Math.min(1.5,.012*(G.lv-1))}if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;
  if(k==='thrall'||k==='skel'||k==='bat')D.hp*=1+G.t/150;if(k==='thrall'||k==='skel')D.dmg*=1+G.t/300;
  const e={k,x,y,...D,fz:0,max:D.hp,st:'pure',mt:0,ph:R()*10,fl:0,oc:0,cd:2,cd2:5,cd3:9};
  if(!(D.r>=24)&&k!=='fairy'&&k!=='bat'&&k!=='snowlet'&&G.t>20&&R()<.025+.003*G.ci){e.elite=['split','fast','shield','regen'][R()*4|0];e.max=e.hp=e.hp*4;e.r*=1.35;e.dmg*=1.4;if(e.elite==='fast')e.sp*=1.6;Music.sfx('elite')}if(rule('halo')&&(k==='fairy'||k==='fknight'))e.halo=1;
@@ -400,7 +400,7 @@ function spawning(dt){
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
-function hurt(e,d,silent){if(e.dead)return;d*=(1+Math.min(2,.02*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci)ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if(big||isBoss(e)||R()<.35){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
+function hurt(e,d,silent){if(e.dead)return;d*=(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci)ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if(big||isBoss(e)||R()<.35){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
  e.dead=true;G.kills++;
  if(isBoss(e))dropCrystal(e,6);else if(e.elite)dropCrystal(e,3);else if(R()<.04)dropCrystal(e,1);
@@ -424,7 +424,7 @@ function hurtP(d){
  if(G.R&&G.R.templar&&(G.shield||0)>0){G.shield=0;P.inv=.4;G.fx.push({ring:1,x:P.x,y:P.y,r:40,t:0,life:.3,c:'#f4d27a'});return}
  if(G.R&&G.R.lich&&(G.frostCd||0)<=G.t){G.frostCd=G.t+4;for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-P.x,o.y-P.y)<140)ice(o,1)}
  d*=dif().dmg;Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
- P.hp-=d*Math.max(.2,1-.05*lvl('petal')-(G.F.holyward?.1:0)-.03*afx('ward'));if(afx('thorn'))thornBurst();P.inv=.6;shake=Math.max(shake,.15);
+ P.hp-=d*Math.max(.4,1-.05*lvl('petal')-(G.F.holyward?.1:0)-.03*afx('ward'));if(afx('thorn'))thornBurst();P.inv=.6;shake=Math.max(shake,.15);
  if(P.hp<=0){P.hp=0;finish(false)}
 }
 function nearest(x,y,max,f){let b=null,bd=max;for(const e of G.es){if(e.dead||!f(e))continue;const d=hyp(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;b=e}}return b}
@@ -494,10 +494,11 @@ function eat(m){
  if(m.tag[0]==='K'){addCrystal(m.el,m.v);for(let i=0;i<4;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,t:0,life:.3,c:RC[m.tag],s:2.5})}return}
  if(m.tag==='X'){if(RELIC[m.b.k]&&!(G.R&&G.R[m.b.k])){G.R=G.R||{};G.R[m.b.k]=1;setTimeout(()=>say('獲得遺物：'+RELIC[m.b.k].n+'——'+RELIC[m.b.k].d),1400)}if(m.b.k==='end'&&G.ci===CH.length-1){finish(true,SV.endSt);return}if(m.b.k==='end'){G.xp+=20;heal(100);vacuum(1e9)}else if(m.b.k==='lord'){G.xp+=12;heal(80);vacuum(1e9);if(m.b.last)say('凋零魔將倒下了……但世界的盡頭還很遠')}else if(m.b.k==='fq'){SV.endSt=m.st;persist();G.xp+=10;heal(50);vacuum(1e9);say('吞下了仙后……花園深淵裡，有東西要誕生了')}else{G.xp+=6;heal(30);vacuum(1e9);if(lvl(m.b.pick[0])<1||lvl(m.b.pick[1])<1)G.abil.push(m.b);else{G.picks++;say('吞噬了'+m.b.n+'：兩種能力你都有了，改為升級一次')}}if(m.b.last)G.clear=1}
  if(afu('a_feast'))heal(1);Music.sfx('eat');if(G.R&&G.R.queen)heal(.5);
- if(m.tag==='G')G.xp+=m.v*(1+.1*afx('greed'));else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*(1+.1*afx('greed'));if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
+ const xg=(1+.1*afx('greed'))/(1+.12*G.ci);
+ if(m.tag==='G')G.xp+=m.v*xg;else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*xg;if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
  const c=RC[m.tag];
  for(let i=0;i<5;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,t:0,life:.35,c,s:2.5})}
- if(G.xp>=G.need)Music.sfx('level');while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.P.max+=3;heal(3);G.need=Math.round(4+G.lv*5.5+.06*G.lv*G.lv);G.picks++}
+ if(G.xp>=G.need)Music.sfx('level');while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.P.max+=2;heal(2);G.need=Math.round(6+G.lv*8+.6*G.lv*G.lv);G.picks++}
 }
 const RC={G:'#ffe27a',L:'#fff1b8',C:'#ffd23e',D:'#b08cff',B:'#ff5a6a',I:'#9fe4ff',X:'#ff9db0',Ki:'#7fe8ff',Kf:'#ff7a30',Ks:'#f4fbff'};
 
@@ -603,7 +604,7 @@ function update(dt){
   if(e.k==='fairy'){
    if(e.st==='pure'&&rule('night')&&d<300&&d>ar){e.x-=dx/d*28*dt;e.y-=dy/d*28*dt}
    if(e.st==='pure'){if(d<ar){e.st='mut';e.mt=0}else{e.x+=Math.cos(e.ph*1.7)*12*dt;e.y+=Math.sin(e.ph*1.3)*12*dt}}
-   if(e.st==='mut'){e.mt+=d<ar?dt*(G.aura==='blood'?1.3:1):-dt*.5;sp=8;if(e.mt<=0)e.st='pure';if(e.mt>=mt){e.st='zom';e.sp=68;e.dmg=9;e.max=e.hp=Math.max(e.hp,14+G.t*.1)}}
+   if(e.st==='mut'){e.mt+=d<ar?dt*(G.aura==='blood'?1.3:1):-dt*.5;sp=8;if(e.mt<=0)e.st='pure';if(e.mt>=mt){e.st='zom';e.sp=68;e.dmg=9*(1+.09*G.ci)*(1+Math.min(1.5,.012*(G.lv-1)))*dif().dmg;e.max=e.hp=Math.max(e.hp,14+G.t*.1)}}
   }
   if(e.k==='bat'){e.x+=Math.cos(e.ph*6)*40*dt;e.y+=Math.sin(e.ph*6)*40*dt}
   if(isBoss(e)){const x=dt*.22*G.ci;e.cd-=x;e.cd2-=x;e.cd3-=x;if(e.cd4)e.cd4-=x;
