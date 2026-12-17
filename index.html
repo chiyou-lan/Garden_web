@@ -2,7 +2,15 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140e18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="凋零花園">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>凋零花園混合版</title>
 <meta name="claude:search" content="A playable five-minute survivors-like browser game prototype. You are a demon king in a French formal garden; attacks fire automatically while you move. Fairies entering your dark aura gradually turn into zombies, and striking them pure, at the critical moment or fully turned gives different rewards. Devour three bosses for signature powers, fuse two powers, across eleven chapters with different garden scenes, each with its own rule and new enemies (the world flips in chapter six and rules break in chapter eleven); powers and levels carry over, the fairy queen waits in chapter nine and the withered demon lord in chapter ten, and the Force of the End, who uses every boss's spells, in chapter eleven. Similar to bullet-heaven or auto-shooter roguelites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,10 +18,10 @@
 <style>
 :root{color-scheme:dark;--bg:#140e18;--ink:#f3e9d2;--gold:#e6c46a;--line:rgba(230,196,106,.35);--L:#f4d27a;--D:#a77ce0;--B:#e0505c;--N:#c9bfae;--I:#8fd8f2}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:10px max(16px,3vw);background:#1d1422;border-bottom:1px solid var(--line)}
-h1{margin:0;font:900 clamp(22px,3vw,30px)/1.05 "Noto Serif TC",serif;color:var(--gold)}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:calc(10px + env(safe-area-inset-top)) max(16px,3vw,env(safe-area-inset-right)) 10px max(16px,3vw,env(safe-area-inset-left));background:#1d1422;border-bottom:1px solid var(--line)}
+h1{margin:0;font:900 clamp(22px,3vw,30px)/1.05 "Noto Serif TC","Songti TC","PMingLiU",serif;color:var(--gold)}
 header p{margin:0;font-size:14px;color:#cbb994}
 header kbd,.box kbd{font:inherit;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--gold)}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -28,32 +36,32 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #skills{display:flex;flex-wrap:wrap;gap:4px;max-width:420px}
 .chip{border-radius:999px;padding:1px 8px;font-size:13px;background:rgba(255,255,255,.08);border:1px solid currentColor}
 .tL{color:var(--L)}.tD{color:var(--D)}.tB{color:var(--B)}.tN{color:var(--N)}.tI{color:var(--I)}.tX{color:#ff9db0}
-#banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 clamp(24px,4vw,40px)/1.1 "Noto Serif TC",serif;color:#ffd0d6;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+#banner{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 clamp(24px,4vw,40px)/1.1 "Noto Serif TC","Songti TC","PMingLiU",serif;color:#ffd0d6;text-shadow:0 2px 12px #000;pointer-events:none;opacity:0;transition:opacity .4s}
 #banner.on{opacity:1}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(12,7,16,.74);overflow:auto}
 .ov[hidden]{display:none}
 .box{width:100%;max-width:680px;background:#21172a;border:1px solid #6b5326;border-radius:16px;padding:clamp(18px,3vw,28px)}
-.box h2{margin:0 0 6px;font:900 clamp(26px,4vw,40px)/1.05 "Noto Serif TC",serif;color:var(--gold)}
+.box h2{margin:0 0 6px;font:900 clamp(26px,4vw,40px)/1.05 "Noto Serif TC","Songti TC","PMingLiU",serif;color:var(--gold)}
 .box p{margin:6px 0}
 .box ul{margin:10px 0;padding-left:1.2em}
 .box li{margin:4px 0}
 .small{font-size:13px;color:#b8a888}
-.go{margin-top:14px;min-height:48px;padding:0 26px;border-radius:12px;border:0;background:var(--gold);color:#2a1a10;font:700 18px "Noto Sans TC",sans-serif;cursor:pointer}
+.go{margin-top:14px;min-height:48px;padding:0 26px;border-radius:12px;border:0;background:var(--gold);color:#2a1a10;font:700 18px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:pointer}
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:14px}
-.cd{text-align:left;min-height:150px;padding:14px;border-radius:12px;background:#2c2036;border:1px solid #57456a;color:var(--ink);font:15px/1.45 "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.cd{text-align:left;min-height:150px;padding:14px;border-radius:12px;background:#2c2036;border:1px solid #57456a;color:var(--ink);font:15px/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:6px}
 .cd:hover{border-color:var(--gold);background:#352743}
-.cd strong{font:700 19px "Noto Serif TC",serif;color:#fff}
+.cd strong{font:700 19px "Noto Serif TC","Songti TC","PMingLiU",serif;color:#fff}
 .cd .k{font-size:13px;color:#b8a888;margin-top:auto}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:14px 0}
 .three div{background:#2c2036;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
-.three b{display:block;font:700 19px "Noto Serif TC",serif}
+.three b{display:block;font:700 19px "Noto Serif TC","Songti TC","PMingLiU",serif}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
 .stats div{background:#2c2036;border-radius:10px;padding:10px}
-.stats b{display:block;font:900 26px/1.1 "Noto Serif TC",serif;color:var(--gold)}
-#mu{position:absolute;right:10px;bottom:68px;min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 18px sans-serif;cursor:pointer;z-index:3}
+.stats b{display:block;font:900 26px/1.1 "Noto Serif TC","Songti TC","PMingLiU",serif;color:var(--gold)}
+#mu{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(68px + env(safe-area-inset-bottom));min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 18px sans-serif;cursor:pointer;z-index:3}
 #mu.off{opacity:.45;text-decoration:line-through}
-#pz{position:absolute;right:10px;bottom:12px;min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+#pz{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 15px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:pointer}
 .touch{display:none}
 @media(pointer:coarse){.touch{display:inline}.keys{display:none}}
 #chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;margin:12px 0}
@@ -625,7 +633,7 @@ function drawWorld(){
   if(e.halo){ctx.strokeStyle='#fff1b8';ctx.lineWidth=2;circ(ctx,x,y-2,e.r+6);ctx.stroke()}
   if(e.sh>G.t){ctx.strokeStyle='rgba(244,210,122,.7)';ctx.lineWidth=1.5;circ(ctx,x,y-2,e.r+4);ctx.stroke()}
   if(e.fz>0){ctx.fillStyle='rgba(170,232,255,.55)';ctx.strokeStyle='#eafaff';ctx.lineWidth=1.5;const q=e.r*1.25;ctx.beginPath();for(let a=0;a<6;a++)ctx.lineTo(x+Math.cos(a*TAU/6+.3)*q,y-3+Math.sin(a*TAU/6+.3)*q*1.15);ctx.closePath();ctx.fill();ctx.stroke()}
-  if(isBoss(e)&&e!==G.boss&&e.b){const w=70;ctx.fillStyle='rgba(20,10,20,.8)';ctx.fillRect(x-w/2-2,y-e.r-26,w+4,8);ctx.fillStyle='#e0505c';ctx.fillRect(x-w/2,y-e.r-24,w*e.hp/e.max,4);ctx.font='700 12px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a0e14';ctx.strokeText(e.b.n,x,y-e.r-30);ctx.fillStyle='#ffd0d6';ctx.fillText(e.b.n,x,y-e.r-30);ctx.textAlign='start'}
+  if(isBoss(e)&&e!==G.boss&&e.b){const w=70;ctx.fillStyle='rgba(20,10,20,.8)';ctx.fillRect(x-w/2-2,y-e.r-26,w+4,8);ctx.fillStyle='#e0505c';ctx.fillRect(x-w/2,y-e.r-24,w*e.hp/e.max,4);ctx.font='700 12px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1a0e14';ctx.strokeText(e.b.n,x,y-e.r-30);ctx.fillStyle='#ffd0d6';ctx.fillText(e.b.n,x,y-e.r-30);ctx.textAlign='start'}
   if(e.fl>0){ctx.globalAlpha=isBoss(e)?.18:.6;ctx.fillStyle='#fff';circ(ctx,x,y-2,e.r);ctx.fill();ctx.globalAlpha=1}
  }
  // player
@@ -640,7 +648,7 @@ function drawWorld(){
  for(const s of G.beams){const k=s.t/.18;ctx.strokeStyle=s.ice?`rgba(150,225,255,${1-k})`:`rgba(255,240,180,${1-k})`;ctx.lineWidth=(s.ice?4:12)*(1-k)+2;ctx.beginPath();ctx.moveTo(X(s.x),Y(s.y));ctx.lineTo(X(s.bx),Y(s.by));ctx.stroke();ctx.strokeStyle=`rgba(255,255,255,${1-k})`;ctx.lineWidth=s.ice?1:3;ctx.stroke()}
  for(const b of G.pb){ctx.fillStyle=b.c;if(b.kind==='spear'){ctx.save();ctx.translate(X(b.x),Y(b.y));ctx.rotate(Math.atan2(b.vy,b.vx));ctx.fillRect(-12,-2.5,24,5);ctx.restore()}else{circ(ctx,X(b.x),Y(b.y),b.r);ctx.fill()}}
  for(const b of G.eb){const g=ctx.createRadialGradient(X(b.x),Y(b.y),0,X(b.x),Y(b.y),b.r*1.8);g.addColorStop(0,b.c||'#ff8090');g.addColorStop(.45,b.c||'#e0405a');g.addColorStop(1,'rgba(120,0,20,0)');ctx.fillStyle=g;circ(ctx,X(b.x),Y(b.y),b.r*1.8);ctx.fill()}
- for(const f of G.fx){const k=f.t/f.life;if(f.txt){ctx.globalAlpha=1-k*k;ctx.font='700 16px "Noto Serif TC",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a2408';ctx.strokeText(f.txt,X(f.x),Y(f.y));ctx.fillStyle=f.c;ctx.fillText(f.txt,X(f.x),Y(f.y));ctx.textAlign='start'}else if(f.ring){ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=8*(1-k)+1;circ(ctx,X(f.x),Y(f.y),f.r*(.4+.6*k));ctx.stroke()}else{ctx.globalAlpha=1-k;ctx.fillStyle=f.c;circ(ctx,X(f.x),Y(f.y),f.s);ctx.fill()}ctx.globalAlpha=1}
+ for(const f of G.fx){const k=f.t/f.life;if(f.txt){ctx.globalAlpha=1-k*k;ctx.font='700 16px "Noto Serif TC","Songti TC","PMingLiU",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a2408';ctx.strokeText(f.txt,X(f.x),Y(f.y));ctx.fillStyle=f.c;ctx.fillText(f.txt,X(f.x),Y(f.y));ctx.textAlign='start'}else if(f.ring){ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=8*(1-k)+1;circ(ctx,X(f.x),Y(f.y),f.r*(.4+.6*k));ctx.stroke()}else{ctx.globalAlpha=1-k;ctx.fillStyle=f.c;circ(ctx,X(f.x),Y(f.y),f.s);ctx.fill()}ctx.globalAlpha=1}
  // dusk as time passes
  ctx.fillStyle=`rgba(30,5,40,${Math.min(1,G.t/RUN)*.3})`;ctx.fillRect(0,0,W,H);
  const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,0,15,.55)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
@@ -649,11 +657,11 @@ function drawWorld(){
  const veil=(G.dark>0?Math.min(1,G.dark,8-G.dark+.01)*.92:0),fog=(G.storm>0?Math.min(1,G.storm,8-G.storm+.01)*.85:0);
  if(veil>0||fog>0){const hole=veil>0?250:210,g=ctx.createRadialGradient(px,py,hole*.55,px,py,hole);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,fog>veil?`rgba(90,50,20,${fog})`:`rgba(5,5,20,${veil})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(fog>0){ctx.fillStyle='rgba(200,110,40,.8)';for(let i=0;i<60;i++){const lx=(i*97+G.t*220)%(W+40)-20,ly=(i*53+Math.sin(G.t*2+i)*30+G.t*60)%(H+20);ctx.beginPath();ctx.ellipse(lx,ly,5,2.5,G.t*3+i,0,TAU);ctx.fill()}}}
- if(rule('heat')){const w=Math.min(260,W-40),x0=(W-w)/2;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x0-6,74,w+12,20,6);ctx.fill();ctx.fillStyle=G.heat>=100?'#ff3a3a':'#ffa040';ctx.fillRect(x0,80,w*Math.min(1,G.heat/100),8);ctx.font='700 12px "Noto Sans TC",sans-serif';ctx.fillStyle='#ffe0c0';ctx.fillText(G.heat>=100?'過熱！快移動':'溫度',x0,72)}
- if(G.cr){ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.fillStyle='#ff9db0';ctx.textAlign='center';ctx.fillText('目前規則：'+CRN[G.cr],W/2,H-52);ctx.textAlign='start'}
+ if(rule('heat')){const w=Math.min(260,W-40),x0=(W-w)/2;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x0-6,74,w+12,20,6);ctx.fill();ctx.fillStyle=G.heat>=100?'#ff3a3a':'#ffa040';ctx.fillRect(x0,80,w*Math.min(1,G.heat/100),8);ctx.font='700 12px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';ctx.fillStyle='#ffe0c0';ctx.fillText(G.heat>=100?'過熱！快移動':'溫度',x0,72)}
+ if(G.cr){ctx.font='700 13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';ctx.fillStyle='#ff9db0';ctx.textAlign='center';ctx.fillText('目前規則：'+CRN[G.cr],W/2,H-52);ctx.textAlign='start'}
  chestArrow();
  // boss bar
- if(G.boss){const w=Math.min(420,W-40),x=(W-w)/2,y=H-34;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x-6,y-20,w+12,34,8);ctx.fill();ctx.fillStyle='#ffd0d6';ctx.font='700 13px "Noto Sans TC",sans-serif';const bo=G.boss,fq=bo.k==='fq';ctx.fillText(bo.b.n+(G.ci?`　強化 ${'★'.repeat(Math.min(10,G.ci))}`:'')+(bo.k==='lord'&&guards()?'　護衛在場，受到的傷害 -60%':'')+(bo.k==='end'?`　防禦：受到的傷害 -${bo.hp<bo.max*.25?58:50}%・不怕冰凍・4 秒沒被打到會回血`:'')+(fq?(bo.st==='zom'?'（已變異）':'（純淨，靠近會讓她變異）'):''),x,y-6);if(fq&&bo.st!=='zom'){ctx.fillStyle='#3a2a4a';ctx.fillRect(x,y+9,w,4);ctx.fillStyle='#b08cff';ctx.fillRect(x,y+9,w*bo.mt/FQ_MUT,4)};ctx.fillStyle='#3a1020';ctx.fillRect(x,y,w,7);ctx.fillStyle='#e0505c';ctx.fillRect(x,y,w*G.boss.hp/G.boss.max,7)}
+ if(G.boss){const w=Math.min(420,W-40),x=(W-w)/2,y=H-34;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x-6,y-20,w+12,34,8);ctx.fill();ctx.fillStyle='#ffd0d6';ctx.font='700 13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';const bo=G.boss,fq=bo.k==='fq';ctx.fillText(bo.b.n+(G.ci?`　強化 ${'★'.repeat(Math.min(10,G.ci))}`:'')+(bo.k==='lord'&&guards()?'　護衛在場，受到的傷害 -60%':'')+(bo.k==='end'?`　防禦：受到的傷害 -${bo.hp<bo.max*.25?58:50}%・不怕冰凍・4 秒沒被打到會回血`:'')+(fq?(bo.st==='zom'?'（已變異）':'（純淨，靠近會讓她變異）'):''),x,y-6);if(fq&&bo.st!=='zom'){ctx.fillStyle='#3a2a4a';ctx.fillRect(x,y+9,w,4);ctx.fillStyle='#b08cff';ctx.fillRect(x,y+9,w*bo.mt/FQ_MUT,4)};ctx.fillStyle='#3a1020';ctx.fillRect(x,y,w,7);ctx.fillStyle='#e0505c';ctx.fillRect(x,y,w*G.boss.hp/G.boss.max,7)}
  if(P.inv>.3){ctx.fillStyle='rgba(200,0,30,.12)';ctx.fillRect(0,0,W,H)}
 }
 function fairy(e,x,y){
@@ -702,7 +710,7 @@ function chest(x,y){
  ctx.strokeStyle='#f0c75a';ctx.lineWidth=2.5;ctx.stroke();rr(ctx,x-20,y-4,40,19,3);ctx.stroke();ctx.beginPath();for(const s of[-11,11]){ctx.moveTo(x+s,y-18);ctx.lineTo(x+s,y+15)}ctx.stroke();
  ctx.fillStyle='#ffe9a6';circ(ctx,x,y-2,5);ctx.fill();ctx.fillStyle='#3a1420';ctx.fillRect(x-1,y-4,2,5);
 }
-function chestArrow(){for(const c of G.ch){const x=c.x-cam.x,y=c.y-cam.y;if(x>20&&x<W-20&&y>90&&y<H-20)continue;const a=Math.atan2(y-H/2,x-W/2),ax=clamp(x,30,W-30),ay=clamp(y,120,H-60);ctx.save();ctx.translate(ax,ay);ctx.fillStyle='#ffe27a';ctx.strokeStyle='#3a2408';ctx.lineWidth=2;ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeText('寶箱',ax,ay+26);ctx.fillStyle='#ffe27a';ctx.fillText('寶箱',ax,ay+26);ctx.textAlign='start'}}
+function chestArrow(){for(const c of G.ch){const x=c.x-cam.x,y=c.y-cam.y;if(x>20&&x<W-20&&y>90&&y<H-20)continue;const a=Math.atan2(y-H/2,x-W/2),ax=clamp(x,30,W-30),ay=clamp(y,120,H-60);ctx.save();ctx.translate(ax,ay);ctx.fillStyle='#ffe27a';ctx.strokeStyle='#3a2408';ctx.lineWidth=2;ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.font='700 13px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeText('寶箱',ax,ay+26);ctx.fillStyle='#ffe27a';ctx.fillText('寶箱',ax,ay+26);ctx.textAlign='start'}}
 function ghost(x,y,ph){const f=Math.sin(ph*12);ctx.globalAlpha=.8;ctx.fillStyle='#c8f4ff';for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(x+s*7,y-5,8*(.7+.3*f),4.5,s*-.6,0,TAU);ctx.fill()}ctx.fillStyle=G.F.bloodarmy?'#ff8fa0':'#7fd0ea';ctx.beginPath();ctx.moveTo(x,y-5);ctx.quadraticCurveTo(x+7,y+6,x+2,y+11);ctx.lineTo(x-2,y+7);ctx.quadraticCurveTo(x-7,y+6,x,y-5);ctx.fill();ctx.fillStyle='#effcff';circ(ctx,x,y-8,4.5);ctx.fill();ctx.globalAlpha=1}
 function skel(e,x,y){
  const s=Math.sin(e.ph*7);ctx.strokeStyle='#dfeaf0';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y+4);ctx.moveTo(x,y+4);ctx.lineTo(x-4,y+11+s);ctx.moveTo(x,y+4);ctx.lineTo(x+4,y+11-s);ctx.moveTo(x-7,y-1+s);ctx.lineTo(x,y-3);ctx.lineTo(x+8,y-2-s);ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.stroke();
@@ -955,6 +963,9 @@ function start(data){
 window.claude?.hot?.snapshot?.(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+</script>
+<script>
+if('serviceWorker' in navigator&&/^https:$|^http:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>

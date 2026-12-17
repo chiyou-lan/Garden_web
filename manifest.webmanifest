@@ -1,0 +1,18 @@
+{
+  "name": "凋零花園",
+  "short_name": "凋零花園",
+  "description": "魔王穿過十一章仙女花園，一路吞噬、融合能力，迎戰終焉之力。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#140e18",
+  "theme_color": "#140e18",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
