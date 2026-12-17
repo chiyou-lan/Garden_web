@@ -280,6 +280,7 @@ const CRY={ice:{n:'冰',tag:'Ki',d:l=>`打中敵人時 ${l*4}% 機率凍住它`}
 const cry=k=>Math.min(5,Math.floor(((G.K&&G.K[k])||0)/10));
 function addCrystal(k,v){G.K=G.K||{ice:0,fire:0,snow:0};const b=cry(k);G.K[k]+=v;const a=cry(k);if(a>b){Music.sfx('goal');say(`${CRY[k].n}之水晶 Lv ${a}：${CRY[k].d(a)}`);G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:120,t:0,life:.5,c:RC[CRY[k].tag]})}}
 function dropCrystal(e,n){const pool=[2,3].includes(G.ci)?['ice','snow','ice']:[6,11].includes(G.ci)?['fire','fire','ice']:['ice','fire','snow'];for(let i=0;i<n;i++){const k=pool[R()*pool.length|0];G.rem.push({x:e.x+(R()-.5)*30,y:e.y+(R()-.5)*30,tag:CRY[k].tag,el:k,t:0,pull:0,v:1})}}
+const AMAX=4,heldA=()=>AFX.filter(a=>afx(a.id)>0).length;
 const afx=id=>(G.A&&G.A[id])||0,afu=id=>!!(G.A&&G.A[id]);
 const SK=[
  {id:'claw',n:'魔爪',t:'N',a:1,max:5,d:l=>`近身揮砍，傷害 +30%，速度 +10%（Lv${l}）`},
@@ -347,12 +348,12 @@ function newGame(ci=0,snap=null){
  G={ci,rules:new Set(CH[ci].r),cr:null,crT:0,dark:0,storm:0,heat:0,vx:0,vy:0,foeT:1,shT:20,arena:null,aura:SV.aura==='blood'&&SV.blood?'blood':'dark',t:0,P:{x:1200,y:1350,r:14,hp:100,max:100,face:0,inv:0},
   S:{claw:1},T:{},lv:1,xp:0,need:4,eaten:0,c:{L:0,D:0,B:0,I:0},kills:0,
   es:[],pb:[],eb:[],rem:[],fx:[],slash:[],beams:[],sp:{f:0,v:0,s:0,b:14},boss:null,bi:0,nextAt:BOSS[0].at,dance:0,ice:[],ch:[],chT:18,mins:[],fly:0,F:{},f:{p:0,c:0,z:0},picks:0,abil:[],orbA:0};
- if(snap){Object.assign(G,{K:{...(snap.K||{ice:0,fire:0,snow:0})},R:{...(snap.R||{})},A:{...(snap.A||{})},afxT:snap.afxT||0,pw:snap.pw||0,S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
+ if(snap){Object.assign(G,{afxNext:snap.afxNext??null,K:{...(snap.K||{ice:0,fire:0,snow:0})},R:{...(snap.R||{})},A:{...(snap.A||{})},afxT:snap.afxT||0,pw:snap.pw||0,S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
  {const pool=GOALS.slice().sort(()=>R()-.5).slice(0,2);G.goals=pool.map(g=>({...g,p:0,done:0}));}
  if(snap&&snap.bonus)G.picks+=snap.bonus;
  mctx.clearRect(0,0,mask.width,mask.height);
 }
-const snapOf=()=>({K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},afxT:G.afxT||0,pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max});
+const snapOf=()=>({afxNext:G.afxNext??null,K:{...(G.K||{ice:0,fire:0,snow:0})},R:{...(G.R||{})},A:{...(G.A||{})},afxT:G.afxT||0,pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max});
 const lvl=id=>G.S[id]||0;
 const auraR=()=>(Math.min(210,132+G.eaten*.35)+16*lvl('rot'))*(G.aura==='blood'?.85:1)*(1+.05*afx('giant'));
 const rule=x=>G.rules.has(x)||G.cr===x;
@@ -496,7 +497,7 @@ function eat(m){
  if(m.tag==='G')G.xp+=m.v*(1+.1*afx('greed'));else if(m.tag!=='X'){G.eaten++;G.xp+=m.v*(1+.1*afx('greed'));if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2);goal('crit',1);if(G.R&&G.R.fq)G.xp+=m.v}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1);goal('pure',1)}if(m.tag==='D')G.f.z++}}
  const c=RC[m.tag];
  for(let i=0;i<5;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,t:0,life:.35,c,s:2.5})}
- if(G.xp>=G.need)Music.sfx('level');while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.P.max+=3;heal(3);G.need=Math.round(4+G.lv*5.5);G.picks++}
+ if(G.xp>=G.need)Music.sfx('level');while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.P.max+=3;heal(3);G.need=Math.round(4+G.lv*5.5+.06*G.lv*G.lv);G.picks++}
 }
 const RC={G:'#ffe27a',L:'#fff1b8',C:'#ffd23e',D:'#b08cff',B:'#ff5a6a',I:'#9fe4ff',X:'#ff9db0',Ki:'#7fe8ff',Kf:'#ff7a30',Ks:'#f4fbff'};
 
@@ -513,22 +514,30 @@ function openPick(){
   while(cards.length<3&&pool.length){let sum=pool.reduce((a,s)=>a+w(s),0),r=R()*sum,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}cards.push(pool.splice(i,1)[0])}
   h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。';
  }
- if(!cards.length&&!ab){const owed=Math.floor(G.lv/10)-(G.afxT||0);
+ if(!cards.length&&!ab){if(G.afxNext==null)G.afxNext=G.lv+10;const owed=G.lv>=G.afxNext?1:0;
   const fa=AFU.filter(f=>!afu(f.id)&&f.need.every(i=>afx(i)>=5));
   const ap=AFX.filter(a=>afx(a.id)<10);
-  const allMax=SK.every(x=>lvl(x.id)>=x.max)&&FUSE.every(f=>G.F[f.id])&&AFX.every(a=>afx(a.id)>=10)&&AFU.every(f=>afu(f.id));
-  if(allMax&&!afu('a_final')){cards=[{id:'a_final',n:'終極融合：魔王・萬象吞噬',t:'X',fuse:1,afx:1,need:['all'],d:'所有技能、融合與詞條都已圓滿，融合成最終的力量：全部傷害 +50%；每 5 秒對最近的敵人斬出橫貫全場的「萬象一閃」，並在身邊炸開吞噬之環'}];h='最終的力量';sub='一切都已練滿，最終融合出現了！'}
-  else if(owed>0&&(fa.length||ap.length)){cards=[...fa.sort(()=>R()-.5).slice(0,1).map(f=>({...f,t:'X',fuse:1,afx:1})),...ap.sort(()=>R()-.5).map(a=>({id:a.id,n:`${a.n} Lv ${afx(a.id)+1}`,t:'A',fuse:1,afx:1,d:a.d(afx(a.id)+1)}))].slice(0,3);h=`魔王詞條（Lv ${G.lv}）`;sub=fa.length?'兩個詞條可以融合了！':'技能都練滿了：每 10 級可以選一個詞條（最高 Lv 10），兩個詞條都升到 Lv 5 就能融合。'}
+  const allMax=SK.every(x=>lvl(x.id)>=x.max)&&FUSE.every(f=>G.F[f.id])&&AFX.filter(a=>afx(a.id)>=10).length>=AMAX&&AFU.filter(f=>afu(f.id)).length>=2;
+  if(allMax&&!afu('a_final')){cards=[{id:'a_final',n:'終極融合：魔王・萬象吞噬',t:'X',fuse:1,afx:1,need:['all'],d:'所有技能與融合都已圓滿，4 個詞條都到 Lv 10 並完成兩種詞條融合，融合成最終的力量：全部傷害 +50%；每 5 秒對最近的敵人斬出橫貫全場的「萬象一閃」，並在身邊炸開吞噬之環'}];h='最終的力量';sub='一切都已練滿，最終融合出現了！'}
+  else if(owed>0&&(fa.length||ap.length)){cards=[...fa.sort(()=>R()-.5).slice(0,1).map(f=>({...f,t:'X',fuse:1,afx:1})),...ap.sort(()=>R()-.5).map(a=>({id:a.id,n:`${a.n} Lv ${afx(a.id)+1}`,t:'A',fuse:1,afx:1,d:a.d(afx(a.id)+1)}))].slice(0,3);h=`魔王詞條（Lv ${G.lv}）`;sub=(fa.length?'兩個詞條可以融合了！':'技能都練滿了：詞條最多同時持有 4 個（最高 Lv 10），兩個詞條都升到 Lv 5 就能融合。')+`（持有 ${heldA()}/${AMAX}）`}
   else{cards=[{id:'_pw',n:'魔王之力',t:'X',fuse:1,d:`全部傷害 +1%（可以一直疊加，目前 +${G.pw||0}%）`},{id:'_hp',n:'魔王之血',t:'X',fuse:1,d:'最大生命 +5，並回滿生命'}];h=`吞噬升級 Lv ${G.lv}`;sub=`技能都已經練滿。下一個詞條在 Lv ${(Math.floor(G.lv/10)+1)*10}。`}}
  if(!cards.length){G.picks=0;return}
  $('pickT').textContent=h;$('pickS').textContent=sub;
  $('cards').innerHTML=cards.map((c,i)=>`<button class="cd" type="button" data-i="${i}"><span class="chip t${c.t}">${TAG[c.t]}${c.sig?'・魔將能力':''}</span><strong>${c.n}${c.fuse?'':` Lv ${lvl(c.id)+1}`}</strong><span>${c.fuse?c.d:c.d(lvl(c.id)+1)}</span><span class="k">按 ${i+1}</span></button>`).join('');
  state='pick';$('pick').hidden=false;$('cards').querySelector('button').focus();
 }
+function openReplace(c){
+ const nw=AFX.find(a=>a.id===c.id);
+ cards=AFX.filter(a=>afx(a.id)>0).map(a=>({id:'_r'+a.id,rep:c.id,old:a.id,n:`替換掉 ${a.n} Lv ${afx(a.id)}`,t:'A',fuse:1,d:`放棄「${a.n}」（用到它的詞條融合也會失去），換成「${nw.n} Lv 1」`}));
+ cards.push({id:'_skipR',n:'不換了',t:'N',fuse:1,d:'保留現在的詞條，這次改為魔王之力 +1%'});
+ $('pickT').textContent='詞條已滿（4/4）';$('pickS').textContent=`要用「${nw.n}」換掉哪一個？`;
+ $('cards').innerHTML=cards.map((c,i)=>`<button class="cd" type="button" data-i="${i}"><span class="chip t${c.t}">${TAG[c.t]}</span><strong>${c.n}</strong><span>${c.d}</span><span class="k">按 ${i+1}</span></button>`).join('');
+ $('cards').querySelector('button').focus();
+}
 function choose(i){
  const c=cards[i];if(!c||state!=='pick')return;
  if(G.abil.length){G.abil.shift();G.S[c.id]=Math.max(1,lvl(c.id)+(lvl(c.id)?1:0));say('獲得能力：'+c.n)}
- else{G.picks--;if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.need){G.A[c.id]=1;say('詞條融合：'+c.n);shake=.4}else{G.A[c.id]=afx(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=lvl(c.id)+1;if(c.id==='body'){G.P.max+=25;heal(25)}if(c.id==='grace')G.P.max+=10}}
+ else{if(c.afx&&!c.need&&!c.rep&&!afx(c.id)&&heldA()>=AMAX){openReplace(c);return}G.picks--;if(c.rep){G.A=G.A||{};delete G.A[c.old];for(const f of AFU)if(G.A[f.id]&&!f.need.every(i=>afx(i)>0))delete G.A[f.id];G.A[c.rep]=1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+10+5*G.afxT;say(`詞條替換：${AFX.find(a=>a.id===c.old).n} → ${AFX.find(a=>a.id===c.rep).n}`)}else if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+10+5*G.afxT;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.need){G.A[c.id]=1;say('詞條融合：'+c.n);shake=.4}else{G.A[c.id]=afx(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_skipR'){G.pw=(G.pw||0)+1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+10+5*G.afxT;say('保留詞條，魔王之力 +1%')}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=lvl(c.id)+1;if(c.id==='body'){G.P.max+=25;heal(25)}if(c.id==='grace')G.P.max+=10}}
  G.P.inv=Math.max(G.P.inv,.8);$('pick').hidden=true;state='play';
 }
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)choose(+b.dataset.i)});
