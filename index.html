@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型 <span id="verTag" style="opacity:.7">v1.23</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型 <span id="verTag" style="opacity:.7">v1.24</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
-   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.23（2026-12-17）</p>
+   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.24（2026-12-17）</p>
    <img id="kingImg" alt="" style="display:block;margin:4px auto;height:min(30vh,220px);filter:drop-shadow(0 0 14px rgba(160,60,200,.45));cursor:pointer"><p class="small" id="kingD"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
@@ -586,13 +586,15 @@ function openPick(){joy=null;keys.clear();
   while(cards.length<3&&pool.length){let sum=pool.reduce((a,s)=>a+w(s),0),r=R()*sum,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}cards.push(pool.splice(i,1)[0])}
   h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。'+(G.lv<50?'技能融合在 Lv 50 開放。':'下一次技能融合：Lv '+(50+5*Object.keys(G.F).length)+'。');
  }
- if(!cards.length&&!ab){if(G.afxNext==null)G.afxNext=G.lv+10;const owed=G.lv>=G.afxNext?1:0;
+ let skC=null;if(!ab&&!G.daily&&G.lv>=30&&cards.length&&!cards.some(c=>c.fuse)){if(G.afxNext==null)G.afxNext=30;if(G.lv>=G.afxNext){skC=cards;cards=[]}}
+ if(!cards.length&&!ab){if(G.afxNext==null)G.afxNext=Math.max(30,G.lv);const owed=G.lv>=G.afxNext?1:0;
   const fa=AFU.filter(f=>!afu(f.id)&&f.need.every(i=>afxV(i)>=10)).concat(ZG.filter(z=>!G.A?.[z.id]&&z.need.every(i=>(G.A?.[i]||0)>=10)));
   const fup=AFU.concat(ZG).filter(f=>G.A&&G.A[f.id]&&G.A[f.id]<aCap()).map(f=>({id:f.id,n:`${f.n} Lv ${G.A[f.id]+1}`,t:'X',fuse:1,afx:1,fup:1,d:f.d+`（強度 ${Math.round(100*(.4+.6*(G.A[f.id])/9))}%）`}));
   const ap=AFX.filter(a=>afxV(a.id)<aCap()&&(afx(a.id)||heldA()<aMax()||1));
   const allMax=SK.every(x=>rl(x.id)>=SKMAX)&&FUSE.every(f=>G.F[f.id])&&AFX.filter(a=>afx(a.id)>=10).length>=AMAX&&AFU.filter(f=>afu(f.id)).length>=2;
   if(allMax&&!afu('a_final')){cards=[{id:'a_final',n:'終極融合：魔王・萬象吞噬',t:'X',fuse:1,afx:1,need:['all'],d:'所有技能與融合都已圓滿，4 個詞條都到 Lv 10 並完成兩種詞條融合，融合成最終的力量：全部傷害 +50%；每 5 秒對最近的敵人斬出橫貫全場的「萬象一閃」，並在身邊炸開吞噬之環'}];h='最終的力量';sub='一切都已練滿，最終融合出現了！'}
-  else if(owed>0&&(fa.length||ap.length||fup.length)){cards=[...fa.sort(()=>R()-.5).slice(0,1).map(f=>({...f,n:f.n+' Lv 1',d:f.d+`；同時包含${f.need.map(i=>(AFX.find(a=>a.id===i)||AFU.find(a=>a.id===i)).n).join('與')}的效果（Lv 1 強度 40%，可升到 Lv 10）`,t:'X',fuse:1,afx:1})),...fup.sort(()=>R()-.5).slice(0,1),...ap.sort(()=>R()-.5).map(a=>({id:a.id,n:`${a.n} Lv ${afxV(a.id)+1}`,t:'A',fuse:1,afx:1,d:a.d(afxV(a.id)+1)}))].slice(0,3);h=`魔王詞條（Lv ${G.lv}）`;sub=(fa.length?(fa.some(f=>f.id[0]==='z')?'兩個滿級的融合詞條可以合成紫金詞條了！':'兩個詞條可以融合了！'):'技能都練滿了：詞條的持有數會隨章節增加，兩個詞條都練到滿級 Lv 10 就能融合，融合後兩個詞條會合成一個新詞條，再從 Lv 1 練起。')+`（持有 ${heldA()}/${aMax()}）`}
+  else if(owed>0&&(fa.length||ap.length||fup.length)){cards=[...fa.sort(()=>R()-.5).slice(0,1).map(f=>({...f,n:f.n+' Lv 1',d:f.d+`；同時包含${f.need.map(i=>(AFX.find(a=>a.id===i)||AFU.find(a=>a.id===i)).n).join('與')}的效果（Lv 1 強度 40%，可升到 Lv 10）`,t:'X',fuse:1,afx:1})),...fup.sort(()=>R()-.5).slice(0,1),...ap.sort(()=>R()-.5).map(a=>({id:a.id,n:`${a.n} Lv ${afxV(a.id)+1}`,t:'A',fuse:1,afx:1,d:a.d(afxV(a.id)+1)}))].slice(0,3);h=`魔王詞條（Lv ${G.lv}）`;sub=(fa.length?(fa.some(f=>f.id[0]==='z')?'兩個滿級的融合詞條可以合成紫金詞條了！':'兩個詞條可以融合了！'):'Lv 30 起每 3 級可以拿一次詞條；詞條的持有數會隨章節增加，兩個詞條都練到滿級 Lv 10 就能融合，融合後兩個詞條會合成一個新詞條，再從 Lv 1 練起。')+`（持有 ${heldA()}/${aMax()}）`}
+  else if(skC){cards=skC;h=`吞噬升級 Lv ${G.lv}`}
   else{cards=[{id:'_pw',n:'魔王之力',t:'X',fuse:1,d:`全部傷害 +1%（可以一直疊加，目前 +${G.pw||0}%）`},{id:'_hp',n:'魔王之血',t:'X',fuse:1,d:'最大生命 +5，並回滿生命'}];h=`吞噬升級 Lv ${G.lv}`;sub=`技能都已經練滿。下一個詞條在 Lv ${G.afxNext||G.lv+10}。`}}
  if(!cards.length){G.picks=0;return}
  $('pickT').textContent=h;$('pickS').textContent=sub;
@@ -603,14 +605,14 @@ function openReplace(c){
  const nw=AFX.find(a=>a.id===c.id);
  cards=AFX.filter(a=>afxV(a.id)>0).map(a=>({id:'_r'+a.id,rep:c.id,old:a.id,n:`替換掉 ${a.n} Lv ${afxV(a.id)}`,t:'A',fuse:1,d:`放棄「${a.n}」（用到它的詞條融合也會失去），換成「${nw.n} Lv 1」`}));
  cards.push({id:'_skipR',n:'不換了',t:'N',fuse:1,d:'保留現在的詞條，這次改為魔王之力 +1%'});
- $('pickT').textContent='詞條已滿（4/4）';$('pickS').textContent=`要用「${nw.n}」換掉哪一個？`;
+ $('pickT').textContent=`詞條已滿（${heldA()}/${aMax()}）`;$('pickS').textContent=`要用「${nw.n}」換掉哪一個？`;
  $('cards').innerHTML=cards.map((c,i)=>`<button class="cd" type="button" data-i="${i}"><span class="chip t${c.t}">${TAG[c.t]}</span><strong>${c.n}</strong><span>${c.d}</span><span class="k">按 ${i+1}</span></button>`).join('');
  $('cards').querySelector('button').focus();
 }
 function choose(i){
  const c=cards[i];if(!c||state!=='pick')return;
  if(G.abil.length){G.abil.shift();G.S[c.id]=Math.max(1,rl(c.id)+(rl(c.id)?1:0));say('獲得能力：'+c.n)}
- else{if(c.afx&&!c.need&&!c.rep&&!afxV(c.id)&&heldA()>=aMax()){openReplace(c);return}G.picks--;if(c.rep){G.A=G.A||{};delete G.A[c.old];for(const f of AFU)if(G.A[f.id]&&!f.need.every(i=>afx(i)>0))delete G.A[f.id];G.A[c.rep]=1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+12+6*G.afxT;say(`詞條替換：${AFX.find(a=>a.id===c.old).n} → ${AFX.find(a=>a.id===c.rep).n}`)}else if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+12+6*G.afxT;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.fup){G.A[c.id]++;say(`詞條融合升級：${c.n}`)}else if(c.need){G.A[c.id]=1;for(const i of c.need)delete G.A[i];say('詞條融合：'+c.n+'（原本的兩個詞條已合而為一）');shake=.4}else{G.A[c.id]=afxV(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_skipR'){G.pw=(G.pw||0)+1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+12+6*G.afxT;say('保留詞條，魔王之力 +1%')}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=rl(c.id)+1;if(c.id==='body'){G.P.max+=8;heal(8)}if(c.id==='grace')G.P.max+=4}}
+ else{if(c.afx&&!c.need&&!c.rep&&!afxV(c.id)&&heldA()>=aMax()){openReplace(c);return}G.picks--;if(c.rep){G.A=G.A||{};delete G.A[c.old];for(const f of AFU)if(G.A[f.id]&&!f.need.every(i=>afx(i)>0))delete G.A[f.id];G.A[c.rep]=1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say(`詞條替換：${AFX.find(a=>a.id===c.old).n} → ${AFX.find(a=>a.id===c.rep).n}`)}else if(c.afx){G.A=G.A||{};G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;if(c.id==='a_final'){G.A.a_final=1;say('終極融合：魔王・萬象吞噬！');shake=1;G.fx.push({ring:1,x:G.P.x,y:G.P.y,r:600,t:0,life:.8,c:'#ffd040'})}else if(c.fup){G.A[c.id]++;say(`詞條融合升級：${c.n}`)}else if(c.need){G.A[c.id]=1;for(const i of c.need)delete G.A[i];say('詞條融合：'+c.n+'（原本的兩個詞條已合而為一）');shake=.4}else{G.A[c.id]=afxV(c.id)+1;say('獲得詞條：'+c.n)}}else if(c.id==='_skipR'){G.pw=(G.pw||0)+1;G.afxT=(G.afxT||0)+1;G.afxNext=G.lv+3;say('保留詞條，魔王之力 +1%')}else if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +1%')}else if(c.id==='_hp'){G.P.max+=5;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=rl(c.id)+1;if(c.id==='body'){G.P.max+=8;heal(8)}if(c.id==='grace')G.P.max+=4}}
  G.P.inv=Math.max(G.P.inv,.8);$('pick').hidden=true;state='play';
 }
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)choose(+b.dataset.i)});
