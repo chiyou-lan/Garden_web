@@ -51,6 +51,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
 .stats div{background:#2c2036;border-radius:10px;padding:10px}
 .stats b{display:block;font:900 26px/1.1 "Noto Serif TC",serif;color:var(--gold)}
+#mu{position:absolute;right:10px;bottom:68px;min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 18px sans-serif;cursor:pointer;z-index:3}
+#mu.off{opacity:.45;text-decoration:line-through}
 #pz{position:absolute;right:10px;bottom:12px;min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(22,13,26,.82);color:var(--gold);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
 .touch{display:none}
 @media(pointer:coarse){.touch{display:inline}.keys{display:none}}
@@ -68,7 +70,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -80,6 +82,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <div id="banner"></div>
  <button id="pz" type="button" aria-label="暫停" hidden>暫停</button>
+ <button id="mu" type="button" aria-label="音樂開關">♪</button>
 
  <div class="ov" id="start">
   <div class="box">
@@ -93,7 +96,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div><b class="tD">變異後</b>魔氣兩倍，但她會反過來攻擊你</div>
    </div>
    <p>退開一點，還沒變完的仙女會慢慢恢復。每章會遇到魔將，越後面的章節魔將越強，還會多出新招式；吞噬後可以二選一拿走能力。兩種能力都升到 Lv 2 就可能融合，共有 17 種融合等你發現。花園裡會出現<b style="color:#ffe27a">寶箱</b>，跟著金色箭頭去撿，可以一次吸來全地圖的殘骸。</p>
-   <p class="small">這一版比較難：敵人更多、更硬，魔將招式更兇。驗證玩法用的原型，角色和場景都是暫時造型，沒有音樂和音效。手機可以拖曳畫面移動。</p>
+   <p class="small">這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
    <div class="btns"><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
   </div>
  </div>
@@ -296,10 +299,10 @@ function newGame(ci=0,snap=null){
  G={ci,rules:new Set(CH[ci].r),cr:null,crT:0,dark:0,storm:0,heat:0,vx:0,vy:0,foeT:1,shT:20,arena:null,aura:SV.aura==='blood'&&SV.blood?'blood':'dark',t:0,P:{x:1200,y:1350,r:14,hp:100,max:100,face:0,inv:0},
   S:{claw:1},T:{},lv:1,xp:0,need:4,eaten:0,c:{L:0,D:0,B:0,I:0},kills:0,
   es:[],pb:[],eb:[],rem:[],fx:[],slash:[],beams:[],sp:{f:0,v:0,s:0,b:14},boss:null,bi:0,nextAt:BOSS[0].at,dance:0,ice:[],ch:[],chT:18,mins:[],fly:0,F:{},f:{p:0,c:0,z:0},picks:0,abil:[],orbA:0};
- if(snap){Object.assign(G,{S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
+ if(snap){Object.assign(G,{pw:snap.pw||0,S:{...snap.S},F:{...snap.F},lv:snap.lv,xp:snap.xp,need:snap.need,eaten:snap.eaten,c:{...snap.c}});G.P.max=G.P.hp=snap.max}
  mctx.clearRect(0,0,mask.width,mask.height);
 }
-const snapOf=()=>({S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max});
+const snapOf=()=>({pw:G.pw||0,S:{...G.S},F:{...G.F},lv:G.lv,xp:G.xp,need:G.need,eaten:G.eaten,c:{...G.c},max:G.P.max});
 const lvl=id=>G.S[id]||0;
 const auraR=()=>(Math.min(210,132+G.eaten*.35)+16*lvl('rot'))*(G.aura==='blood'?.85:1);
 const rule=x=>G.rules.has(x)||G.cr===x;
@@ -312,7 +315,7 @@ const hostile=e=>!(e.k==='fairy'&&e.st==='pure'),isBoss=e=>e.r>=24;
 /* ---------- spawning ---------- */
 function edgePos(){const a=R()*TAU,d=Math.max(W,H)*.62+40;return[clamp(G.P.x+Math.cos(a)*d,40,WORLD-40),clamp(G.P.y+Math.sin(a)*d,40,WORLD-40)]}
 function spawn(k,x,y){
- const D={fairy:{hp:10,sp:36,r:10,dmg:0},thrall:{hp:34,sp:48,r:13,dmg:12},bat:{hp:8,sp:95,r:8,dmg:6},skel:{hp:30,sp:54,r:11,dmg:9},queen:{hp:540,sp:42,r:30,dmg:15},lich:{hp:760,sp:33,r:28,dmg:18},angel:{hp:950,sp:50,r:28,dmg:20},fq:{hp:2600,sp:28,r:32,dmg:0},lord:{hp:3200,sp:42,r:36,dmg:24},end:{hp:7600,sp:56,r:36,dmg:36},templar:{hp:820,sp:46,r:30,dmg:18},vine:{hp:60,sp:0,r:14,dmg:10},naiad:{hp:40,sp:72,r:11,dmg:10},snow:{hp:50,sp:40,r:14,dmg:12},snowlet:{hp:18,sp:64,r:9,dmg:6},crow:{hp:70,sp:0,r:13,dmg:14},paladin:{hp:110,sp:44,r:14,dmg:16},priest:{hp:60,sp:36,r:12,dmg:6},trap:{hp:90,sp:0,r:16,dmg:14},keeper:{hp:80,sp:38,r:13,dmg:12},fknight:{hp:70,sp:58,r:12,dmg:12},seed:{hp:80,sp:0,r:13,dmg:0},shadow:{hp:380,sp:62,r:15,dmg:18}}[k];
+ const D={fairy:{hp:10,sp:36,r:10,dmg:0},thrall:{hp:34,sp:48,r:13,dmg:12},bat:{hp:8,sp:95,r:8,dmg:6},skel:{hp:30,sp:54,r:11,dmg:9},queen:{hp:540,sp:42,r:30,dmg:15},lich:{hp:760,sp:33,r:28,dmg:18},angel:{hp:950,sp:50,r:28,dmg:20},fq:{hp:2600,sp:28,r:32,dmg:0},lord:{hp:3200,sp:42,r:36,dmg:24},end:{hp:5200,sp:56,r:36,dmg:36},templar:{hp:820,sp:46,r:30,dmg:18},vine:{hp:60,sp:0,r:14,dmg:10},naiad:{hp:40,sp:72,r:11,dmg:10},snow:{hp:50,sp:40,r:14,dmg:12},snowlet:{hp:18,sp:64,r:9,dmg:6},crow:{hp:70,sp:0,r:13,dmg:14},paladin:{hp:110,sp:44,r:14,dmg:16},priest:{hp:60,sp:36,r:12,dmg:6},trap:{hp:90,sp:0,r:16,dmg:14},keeper:{hp:80,sp:38,r:13,dmg:12},fknight:{hp:70,sp:58,r:12,dmg:12},seed:{hp:80,sp:0,r:13,dmg:0},shadow:{hp:380,sp:62,r:15,dmg:18}}[k];
  if(x===undefined)[x,y]=edgePos();
  const cm=CM(),boss=D.r>=24;D.hp*=k==='fairy'?1+.12*G.ci:boss?1+1.1*G.ci:cm;if(boss&&G.ci)D.sp*=1+.06*G.ci;D.dmg*=boss?1+.22*G.ci:1+.09*G.ci;if(G.ci>=4&&k!=='fairy')D.sp*=1.08;
  if(k==='thrall'||k==='skel'||k==='bat')D.hp*=1+G.t/150;if(k==='thrall'||k==='skel')D.dmg*=1+G.t/300;
@@ -339,7 +342,7 @@ function spawning(dt){
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
-function hurt(e,d){if(e.dead)return;if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e.k==='lord'&&guards())d*=.4;if(e.k==='end')d*=e.hp<e.max*.25?.22:.3;e.hp-=d;e.fl=.1;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
+function hurt(e,d){if(e.dead)return;d*=(1+Math.min(2,.02*(G.lv-1)))*(1+.08*(G.pw||0));if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e.k==='lord'&&guards())d*=.4;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}e.hp-=d;e.fl=.1;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
  e.dead=true;G.kills++;
  if(e.k==='snow')for(let i=0;i<2;i++)spawn('snowlet',e.x+(R()-.5)*30,e.y+(R()-.5)*30);
@@ -414,7 +417,7 @@ function eat(m){
  else if(m.tag==='G')G.xp+=m.v;else{G.eaten++;G.xp+=m.v;if(m.tag==='C'){G.c.L++;G.c.D++;G.f.c++;heal(2)}else{G.c[m.tag]++;if(m.tag==='L'){G.f.p++;heal(1)}if(m.tag==='D')G.f.z++}}
  const c=RC[m.tag];
  for(let i=0;i<5;i++){const a=R()*TAU;G.fx.push({x:P.x,y:P.y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,t:0,life:.35,c,s:2.5})}
- while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.need=Math.round(4+G.lv*5.5);G.picks++}
+ while(G.xp>=G.need){G.xp-=G.need;G.lv++;G.P.max+=3;heal(3);G.need=Math.round(4+G.lv*5.5);G.picks++}
 }
 const RC={G:'#ffe27a',L:'#fff1b8',C:'#ffd23e',D:'#b08cff',B:'#ff5a6a',I:'#9fe4ff',X:'#ff9db0'};
 
@@ -431,6 +434,7 @@ function openPick(){
   while(cards.length<3&&pool.length){let sum=pool.reduce((a,s)=>a+w(s),0),r=R()*sum,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}cards.push(pool.splice(i,1)[0])}
   h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。';
  }
+ if(!cards.length&&!ab){cards=[{id:'_pw',n:'魔王之力',t:'X',fuse:1,d:'所有技能都練滿了：全部傷害 +8%（可以一直疊加）'},{id:'_hp',n:'魔王之血',t:'X',fuse:1,d:'最大生命 +15，並回滿生命'}];h=`吞噬升級 Lv ${G.lv}`;sub='技能都已經練滿，選一項繼續變強。'}
  if(!cards.length){G.picks=0;return}
  $('pickT').textContent=h;$('pickS').textContent=sub;
  $('cards').innerHTML=cards.map((c,i)=>`<button class="cd" type="button" data-i="${i}"><span class="chip t${c.t}">${TAG[c.t]}${c.sig?'・魔將能力':''}</span><strong>${c.n}${c.fuse?'':` Lv ${lvl(c.id)+1}`}</strong><span>${c.fuse?c.d:c.d(lvl(c.id)+1)}</span><span class="k">按 ${i+1}</span></button>`).join('');
@@ -439,7 +443,7 @@ function openPick(){
 function choose(i){
  const c=cards[i];if(!c||state!=='pick')return;
  if(G.abil.length){G.abil.shift();G.S[c.id]=Math.max(1,lvl(c.id)+(lvl(c.id)?1:0));say('獲得能力：'+c.n)}
- else{G.picks--;if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=lvl(c.id)+1;if(c.id==='body'){G.P.max+=25;heal(25)}if(c.id==='grace')G.P.max+=10}}
+ else{G.picks--;if(c.id==='_pw'){G.pw=(G.pw||0)+1;say('魔王之力：傷害 +8%')}else if(c.id==='_hp'){G.P.max+=15;G.P.hp=G.P.max;say('魔王之血：生命回滿')}else if(c.fuse){G.F[c.id]=1;say('能力融合：'+c.n);shake=.4}else{G.S[c.id]=lvl(c.id)+1;if(c.id==='body'){G.P.max+=25;heal(25)}if(c.id==='grace')G.P.max+=10}}
  G.P.inv=Math.max(G.P.inv,.8);$('pick').hidden=true;state='play';
 }
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)choose(+b.dataset.i)});
@@ -532,7 +536,7 @@ function update(dt){
    e.cd4=(e.cd4||7)-dt;if(e.cd4<=0){e.cd4=7;for(let i=0;i<(rage?8:5);i++)spawn(i%2?'thrall':'skel',e.x+(R()-.5)*120,e.y+(R()-.5)*120)}
   }
   if(e.k==='end'){
-   const rage=e.hp<e.max*.5,last=e.hp<e.max*.25;e.mv=(e.mv??2)-dt*(last?2.4:rage?1.7:1.2);if(e.hp<e.max)e.hp=Math.min(e.max,e.hp+e.max*.003*dt);
+   const rage=e.hp<e.max*.5,last=e.hp<e.max*.25;e.mv=(e.mv??2)-dt*(last?2.4:rage?1.7:1.2);if(e.hp<e.max&&G.t-(e.lastHit||0)>4)e.hp=Math.min(e.max,e.hp+e.max*.001*dt);
    if(last&&!e.lastF){e.lastF=1;say('終焉之力：萬物終焉——同時使出兩種法術！');shake=1;for(let i=0;i<48;i++){const a=i*TAU/48;G.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:9,dmg:24,life:5,c:'#ffffff'})}}
    if(hyp(dx,dy)<170&&(e.aura=(e.aura||0)-dt)<=0){e.aura=.5;hurtP(10)}
    if(rage&&!e.raged){e.raged=1;say('終焉之力解放了全部力量！');shake=.8}
@@ -649,7 +653,7 @@ function drawWorld(){
  if(G.cr){ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.fillStyle='#ff9db0';ctx.textAlign='center';ctx.fillText('目前規則：'+CRN[G.cr],W/2,H-52);ctx.textAlign='start'}
  chestArrow();
  // boss bar
- if(G.boss){const w=Math.min(420,W-40),x=(W-w)/2,y=H-34;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x-6,y-20,w+12,34,8);ctx.fill();ctx.fillStyle='#ffd0d6';ctx.font='700 13px "Noto Sans TC",sans-serif';const bo=G.boss,fq=bo.k==='fq';ctx.fillText(bo.b.n+(G.ci?`　強化 ${'★'.repeat(Math.min(10,G.ci))}`:'')+(bo.k==='lord'&&guards()?'　護衛在場，受到的傷害 -60%':'')+(bo.k==='end'?`　防禦：受到的傷害 -${bo.hp<bo.max*.25?78:70}%・不怕冰凍・會回血`:'')+(fq?(bo.st==='zom'?'（已變異）':'（純淨，靠近會讓她變異）'):''),x,y-6);if(fq&&bo.st!=='zom'){ctx.fillStyle='#3a2a4a';ctx.fillRect(x,y+9,w,4);ctx.fillStyle='#b08cff';ctx.fillRect(x,y+9,w*bo.mt/FQ_MUT,4)};ctx.fillStyle='#3a1020';ctx.fillRect(x,y,w,7);ctx.fillStyle='#e0505c';ctx.fillRect(x,y,w*G.boss.hp/G.boss.max,7)}
+ if(G.boss){const w=Math.min(420,W-40),x=(W-w)/2,y=H-34;ctx.fillStyle='rgba(20,10,20,.8)';rr(ctx,x-6,y-20,w+12,34,8);ctx.fill();ctx.fillStyle='#ffd0d6';ctx.font='700 13px "Noto Sans TC",sans-serif';const bo=G.boss,fq=bo.k==='fq';ctx.fillText(bo.b.n+(G.ci?`　強化 ${'★'.repeat(Math.min(10,G.ci))}`:'')+(bo.k==='lord'&&guards()?'　護衛在場，受到的傷害 -60%':'')+(bo.k==='end'?`　防禦：受到的傷害 -${bo.hp<bo.max*.25?58:50}%・不怕冰凍・4 秒沒被打到會回血`:'')+(fq?(bo.st==='zom'?'（已變異）':'（純淨，靠近會讓她變異）'):''),x,y-6);if(fq&&bo.st!=='zom'){ctx.fillStyle='#3a2a4a';ctx.fillRect(x,y+9,w,4);ctx.fillStyle='#b08cff';ctx.fillRect(x,y+9,w*bo.mt/FQ_MUT,4)};ctx.fillStyle='#3a1020';ctx.fillRect(x,y,w,7);ctx.fillStyle='#e0505c';ctx.fillRect(x,y,w*G.boss.hp/G.boss.max,7)}
  if(P.inv>.3){ctx.fillStyle='rgba(200,0,30,.12)';ctx.fillRect(0,0,W,H)}
 }
 function fairy(e,x,y){
@@ -811,6 +815,77 @@ function hud(){
 }
 function say(t){const b=$('banner');b.textContent=t;b.classList.add('on');bannerT=2.4}
 
+
+/* ---------- music: a different synthesized track per chapter ---------- */
+const Music=(()=>{
+ let ac=null,master,bus,dly,on=true,cur=null,lv=1,step=0,nextT=0,timer=null,seedM=1;
+ const TR={
+  title:{bpm:72,root:57,sc:[0,2,3,5,7,8,10],prog:[0,5,3,4],lead:'triangle',pad:'sine',bass:'sine',bell:0,drum:0,arp:0,dens:.35},
+  0:{bpm:96,root:60,sc:[0,2,4,5,7,9,11],prog:[0,3,4,0],lead:'square',pad:'triangle',bass:'triangle',bell:0,drum:1,arp:1,dens:.55,cut:2200},
+  1:{bpm:104,root:57,sc:[0,2,3,5,7,8,11],prog:[0,3,4,0],lead:'sawtooth',pad:'triangle',bass:'triangle',bell:0,drum:1,arp:1,dens:.6,cut:1600},
+  2:{bpm:76,root:62,sc:[0,2,4,6,7,9,11],prog:[0,1,4,3],lead:'sine',pad:'sine',bass:'sine',bell:1,drum:0,arp:1,dens:.4},
+  3:{bpm:88,root:64,sc:[0,3,5,7,10],prog:[0,3,1,2],lead:'sine',pad:'triangle',bass:'sine',bell:1,drum:1,arp:1,dens:.5},
+  4:{bpm:100,root:55,sc:[0,2,4,5,7,9,10],prog:[0,6,3,0],lead:'triangle',pad:'triangle',bass:'triangle',bell:0,drum:2,arp:0,dens:.6},
+  5:{bpm:84,root:62,sc:[0,1,5,7,8],prog:[0,2,3,1],lead:'triangle',pad:'sine',bass:'sine',bell:1,drum:1,arp:1,dens:.45},
+  6:{bpm:120,root:53,sc:[0,2,4,5,7,9,11],prog:[0,4,5,3],lead:'square',pad:'triangle',bass:'triangle',bell:1,drum:2,arp:1,dens:.65,cut:2600},
+  7:{bpm:70,root:48,sc:[0,2,3,5,7,8,10],prog:[0,5,3,4],lead:'square',pad:'square',bass:'sine',bell:0,drum:0,arp:0,dens:.35,cut:900},
+  8:{bpm:92,root:63,sc:[0,2,4,5,7,9,11],prog:[0,3,5,4],lead:'sine',pad:'triangle',bass:'sine',bell:1,drum:1,arp:1,dens:.5},
+  9:{bpm:110,root:47,sc:[0,1,3,5,7,8,10],prog:[0,1,0,6],lead:'sawtooth',pad:'sawtooth',bass:'sawtooth',bell:0,drum:3,arp:1,dens:.6,cut:1200},
+  10:{bpm:132,root:50,sc:[0,1,3,4,6,7,9,10],prog:[0,1,4,5],lead:'sawtooth',pad:'square',bass:'sawtooth',bell:0,drum:3,arp:1,dens:.7,cut:1800}
+ };
+ const hz=m=>440*Math.pow(2,(m-69)/12);
+ const rnd=()=>(seedM=seedM*16807%2147483647)/2147483647;
+ function init(){
+  if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{ac=new C()}catch(e){return}
+  master=ac.createGain();master.gain.value=on?.55:0;master.connect(ac.destination);
+  bus=ac.createGain();bus.gain.value=1;bus.connect(master);
+  dly=ac.createDelay(1);dly.delayTime.value=.33;const fb=ac.createGain();fb.gain.value=.32;const wet=ac.createGain();wet.gain.value=.25;
+  bus.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(master);
+  timer=setInterval(tick,25);
+ }
+ function note(t,m,dur,type,vol,cut,atk){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);
+  let n=o;if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f);n=f}
+  n.connect(g);g.connect(bus);const a=atk||.01;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.start(t);o.stop(t+dur+.05);
+ }
+ let nb=null;
+ function noise(t,dur,vol,hp){
+  if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=hp;
+  s.connect(f);f.connect(g);g.connect(bus);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.start(t);s.stop(t+dur);
+ }
+ function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.25)}
+ function tick(){
+  if(!ac||cur==null||ac.state!=='running')return;
+  const T=TR[cur],sp=60/T.bpm/4;
+  while(nextT<ac.currentTime+.12){
+   const t=nextT,s16=step%16,bar=(step/16|0),ch=T.prog[bar%T.prog.length],deg=i=>{const L=T.sc.length,k=ch+i;return T.root+T.sc[((k%L)+L)%L]+12*Math.floor(k/L)};
+   const hot=lv>=2;
+   if(s16===0){[0,2,4].forEach(i=>note(t,deg(i),sp*16,T.pad,.035,T.cut?T.cut*.6:1400,.25));}
+   if(s16%(hot?4:8)===0)note(t,deg(0)-24+(s16===8&&!hot?7:0),sp*(hot?3.6:7),T.bass,hot?.13:.1,600);
+   if(T.arp&&s16%2===0)note(t,deg([0,2,4,2,0,4,2,4][(s16/2)%8])+12,sp*1.8,T.bell?'sine':T.lead,T.bell?.05:.028,T.cut);
+   if(s16%2===0){seedM=(bar*977+s16*131+(cur==='title'?7:+cur*53))%2147483646+1;rnd();if(rnd()<T.dens*(hot?1.15:1)){const i=(rnd()*8|0)-1;note(t,deg(i)+12+(T.bell?12:0),sp*(rnd()<.3?4:2),T.lead,T.bell?.06:.045,T.cut,.02)}}
+   const dr=T.drum+(hot?1:0);
+   if(dr>=1&&(s16===0||(dr>=2&&s16===8)||(dr>=3&&s16%4===0)))kick(t,dr>=3?.5:.35);
+   if(dr>=2&&(s16===4||s16===12))noise(t,.14,.12,1800);
+   if(dr>=1&&s16%2===0)noise(t,.04,dr>=3?.05:.03,7000);
+   if(dr>=3&&s16%2===1)noise(t,.03,.025,8000);
+   nextT+=sp;step++;
+  }
+ }
+ return{
+  init,
+  set(k){init();if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});if(cur===k)return;cur=k;step=0;nextT=ac.currentTime+.1},
+  level(v){lv=v},
+  mute(m){on=!m;if(master)master.gain.setTargetAtTime(on?.55:0,ac.currentTime,.05)},
+  pause(p){if(!ac)return;p?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})},
+  get on(){return on}
+ };
+})();
+
 /* ---------- flow ---------- */
 function finish(win,st){
  if(state==='end')return;state='end';$('pz').hidden=true;
@@ -824,7 +899,7 @@ function finish(win,st){
  $('endS').innerHTML=[[fmt(G.t),'時間'],[G.eaten,'吞噬'],[G.f.p,'純淨時吞噬'],[G.f.c,'臨界時吞噬'],[G.f.z,'變異後吞噬'],['Lv '+G.lv,'等級']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
  $('end').hidden=false;$('again').focus();
 }
-function play(ci,snap){newGame(ci,snap);SV.run={ci,snap:snapOf()};persist();state='play';$('pz').hidden=false;['start','end','pick','pause'].forEach(i=>$(i).hidden=true);const c=CH[ci];say(`第${NUM[ci]}章　${c.n}`);setTimeout(()=>{if(G&&G.ci===ci&&state==='play'&&G.t<6)say(c.d)},2500);hud()}
+function play(ci,snap){Music.set(ci);newGame(ci,snap);SV.run={ci,snap:snapOf()};persist();state='play';$('pz').hidden=false;['start','end','pick','pause'].forEach(i=>$(i).hidden=true);const c=CH[ci];say(`第${NUM[ci]}章　${c.n}`);setTimeout(()=>{if(G&&G.ci===ci&&state==='play'&&G.t<6)say(c.d)},2500);hud()}
 function begin(){SV.endSt=null;play(0,null)}
 function chapterClear(){
  G.clear=0;state='end';$('pz').hidden=true;
@@ -836,15 +911,19 @@ function chapterClear(){
  $('end').hidden=false;$('next2').focus();
 }
 function auraLabel(){const t=`魔氣：${SV.aura==='blood'?'血之魔氣':'暗之魔氣'}（點擊切換）`;$('auraBtn').textContent=t;$('auraBtn2').textContent=t;$('auraBtn2').hidden=!SV.blood||state!=='end'}
-function title(){
+function title(){Music.set('title');
  state='title';$('pz').hidden=true;['end','pick','pause'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
  const r=SV.run;$('cont').hidden=!r;if(r)$('cont').textContent=`繼續：第${NUM[r.ci]}章　${CH[r.ci].n}`;
  $('auraBtn').hidden=!SV.blood;auraLabel();$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
 }
-function pause(on){if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
+function pause(on){Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
 $('pz').onclick=()=>pause(true);
 const tgA=()=>{SV.aura=SV.aura==='blood'?'dark':'blood';persist();auraLabel()};$('auraBtn').onclick=tgA;$('auraBtn2').onclick=tgA;$('go').onclick=begin;$('cont').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('next2').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('again').onclick=()=>{if($('again').dataset.m==='retry'&&SV.run)play(SV.run.ci,SV.run.snap);else title()};$('resume').onclick=()=>pause(false);
+const setMute=m=>{SV.mute=m;persist();Music.mute(m);$('mu').classList.toggle('off',m);$('mu').setAttribute('aria-pressed',String(!m))};
+$('mu').onclick=()=>{Music.init();setMute(!SV.mute);if(!SV.mute)Music.set(state==='title'?'title':G?G.ci:'title')};
+addEventListener('pointerdown',()=>{Music.init();Music.set(state==='play'||state==='pick'||state==='pause'?G.ci:state==='title'?'title':(G?G.ci:'title'))},{once:true});
 addEventListener('keydown',e=>{
+ if(e.code==='KeyM'&&!e.repeat){Music.init();setMute(!SV.mute);return}
  if(state==='pick'&&/^Digit[123]$/.test(e.code)){choose(+e.code.slice(5)-1);return}
  if(e.code==='Escape'){pause(state==='play');return}
  if(state==='play'&&e.code==='Space')e.preventDefault();
@@ -861,7 +940,7 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(G){
-  if(state==='play'){update(dt);shake=Math.max(0,shake-dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
+  if(state==='play'){Music.level(G.boss?2:1);update(dt);shake=Math.max(0,shake-dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
   drawWorld();
   if(joy&&joy.on&&state==='play'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;const r=cv.getBoundingClientRect();circ(ctx,joy.ox-r.left,joy.oy-r.top,50);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.3)';circ(ctx,joy.x-r.left,joy.y-r.top,18);ctx.fill()}
  }
@@ -870,7 +949,7 @@ function frame(now){
 }
 function start(data){
  best=(data&&data.best)||0;
- newGame(SV.run?SV.run.ci:0,null);drawWorld();title();
+ newGame(SV.run?SV.run.ci:0,null);drawWorld();title();if(SV.mute){Music.mute(true);$('mu').classList.add('off')}
  requestAnimationFrame(frame);
 }
 window.claude?.hot?.snapshot?.(()=>({best}));
