@@ -574,10 +574,10 @@ function openPick(){joy=null;keys.clear();
  else{
   const A=SK.filter(s=>!s.sig&&s.a&&lvl(s.id)).length,N=SK.filter(s=>!s.sig&&!s.a&&lvl(s.id)).length;
   const pool=SK.filter(s=>rl(s.id)<SKMAX&&(lvl(s.id)||(!s.sig&&(s.a?A<4:N<4)))),tot=G.c.L+G.c.D+G.c.B+G.c.I;cards=[];
-  const fus=FUSE.filter(f=>!G.F[f.id]&&f.need.every((i,j)=>lvl(i)>=(f.lv?f.lv[j]:2))).sort(()=>R()-.5).slice(0,2),fu=fus[0];fus.forEach(f=>cards.push({...f,t:f.evo?'E':'X',fuse:1}));
+  const fuOk=!G.daily&&G.lv>=50&&Object.keys(G.F).length<1+Math.floor((G.lv-50)/5),fus=FUSE.filter(f=>fuOk&&!G.F[f.id]&&f.need.every((i,j)=>lvl(i)>=(f.lv?f.lv[j]:2))).sort(()=>R()-.5).slice(0,2),fu=fus[0];fus.forEach(f=>cards.push({...f,t:f.evo?'E':'X',fuse:1}));
   const w=s=>1+(s.t==='N'?.25:G.c[s.t]/(tot||1))*5+(s.sig?2.2:lvl(s.id)?.8:0);
   while(cards.length<3&&pool.length){let sum=pool.reduce((a,s)=>a+w(s),0),r=R()*sum,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}cards.push(pool.splice(i,1)[0])}
-  h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。';
+  h=`吞噬升級 Lv ${G.lv}`;sub=fu?'兩種魔將的能力可以融合了！':'選一項，也可以按 1、2、3。你吞得越多的種類，越容易出現。'+(G.lv<50?'技能融合在 Lv 50 開放。':'下一次技能融合：Lv '+(50+5*Object.keys(G.F).length)+'。');
  }
  if(!cards.length&&!ab){if(G.afxNext==null)G.afxNext=G.lv+10;const owed=G.lv>=G.afxNext?1:0;
   const fa=AFU.filter(f=>!afu(f.id)&&f.need.every(i=>afx(i)>=5));
