@@ -71,6 +71,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #chs .ok{border-color:var(--gold)}#chs .ok b::after{content:' ✓';color:var(--gold)}
 #chs .now{border-color:#ff9db0;background:#3a2440}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
+.set{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:10px;margin:12px 0}.set input[type=range]{width:100%;accent-color:var(--gold)}.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);justify-self:start}
+.frag{margin-top:10px;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(0,0,0,.25);font:16px/1.7 "Noto Serif TC","Songti TC",serif;color:#f0e2c8}
 .go.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 #endP{white-space:pre-line}
 #goals{font-size:12px;max-width:240px}
@@ -100,6 +102,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
+   <p class="small" id="hook"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
     <div><b class="tL">純淨時</b>回復生命，魔氣較少</div>
@@ -108,7 +111,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    </div>
    <p>打倒敵人有機會掉落<b style="color:#7fe8ff">冰</b>、<b style="color:#ff7a30">火</b>、<b>雪</b>三種水晶，每收集 10 片，那種屬性就升一級（最高 Lv 5），會一路帶到下一章。退開一點，還沒變完的仙女會慢慢恢復。每章會遇到魔將，越後面的章節魔將越強，還會多出新招式；吞噬後可以二選一拿走能力。兩種能力都升到 Lv 2 就可能融合，共有 17 種融合等你發現。花園裡會出現<b style="color:#ffe27a">寶箱</b>，跟著金色箭頭去撿，可以一次吸來全地圖的殘骸。</p>
    <p class="small">這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
-   <div class="btns"><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
+   <div class="btns"><button class="go alt" id="setBtn" type="button">設定</button><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
   </div>
  </div>
 
@@ -121,7 +124,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
 
  <div class="ov" id="pause" hidden>
-  <div class="box"><h2>暫停</h2><p>按 Esc 或下方按鈕繼續。</p><button class="go" id="resume" type="button">繼續</button></div>
+  <div class="box"><h2>暫停</h2><p>按 Esc 或下方按鈕繼續。進度會停在這一章的開頭。</p><div class="btns"><button class="go" id="resume" type="button">繼續</button><button class="go alt" id="setBtn2" type="button">設定</button><button class="go alt" id="toTitle" type="button">回到標題</button></div></div>
+ </div>
+ <div class="ov" id="settings" hidden>
+  <div class="box"><h2>設定</h2>
+   <div class="set"><label for="vMus">音樂音量</label><input id="vMus" type="range" min="0" max="100" step="5"><span id="vMusT"></span></div>
+   <div class="set"><label for="vFx">音效音量</label><input id="vFx" type="range" min="0" max="100" step="5"><span id="vFxT"></span></div>
+   <div class="set"><label for="tNum">傷害數字</label><input id="tNum" type="checkbox"><span>顯示</span></div>
+   <div class="set"><label for="tShake">畫面震動</label><input id="tShake" type="checkbox"><span>開啟</span></div>
+   <p class="small">難度可以在標題畫面切換。</p>
+   <div class="btns"><button class="go" id="setClose" type="button">完成</button><button class="go alt" id="resetAll" type="button">清除所有進度</button></div>
+  </div>
+ </div>
+ <div class="ov" id="confirm" hidden>
+  <div class="box"><h2 id="cfT">確定嗎？</h2><p id="cfP"></p><div class="btns"><button class="go" id="cfNo" type="button">取消</button><button class="go alt" id="cfYes" type="button">確定</button></div></div>
  </div>
 
  <div class="ov" id="end" hidden>
@@ -237,6 +253,24 @@ const CH=[
  {n:'群魔殿',d:'所有魔將都復活了，兩兩一組輪番上陣。撐過去，終焉就在下一章。',r:['revive','bloodmoon'],foe:['ghoul','golem'],lay:'court',boss:['lich+queen','templar+angel','titan+lord'],p:{tile:['#3a2a34','#34242e','#40303a'],cab:'#c0a040',grout:'#241820',vein:'#4a3a44',lawn:'#3a2a30',lawn2:'#32242a',blade:'#5a4048',hedge:'#20141a',hedgeL:'#3a242c',fl:['#c0a040','#a01838','#ffffff','#6a3a8a','#e06080'],water:'#5a2040',water2:'#200814',marble:'#8a7a80',gold:'#e0c040',shade:'rgba(0,0,0,.42)',tree:'#140a0e'}},
  {n:'終焉之境',d:'規則崩壞：每 30 秒隨機套用一條前面章節的規則，終焉之力每失去 20% 血，場地就縮小一圈。魔王之影會用你的招式打你。',r:['chaos'],foe:['paladin','fknight'],lay:'lake',boss:['end'],p:{tile:['#2a2a30','#25252b','#303038'],cab:'#e8e8f0',grout:'#16161a',vein:'#3a3a44',lawn:'#1e1e24',lawn2:'#18181e',blade:'#34343c',hedge:'#101014',hedgeL:'#24242c',fl:['#ffffff','#c8c8d8','#8a8a9a','#e0d0ff','#5a5a6a'],water:'#e8e4ff',water2:'#2a2240',marble:'#9a98a8',gold:'#d8d4e8',shade:'rgba(0,0,0,.45)',tree:'#0c0c10'}},
  {n:'萬魔殿',d:'最後的試煉：這裡沒有任何小兵，每 10 秒就有一位魔將降臨，最後終焉之力會以真身現身。打倒它才算真正結束。',r:['bossrush'],foe:[],lay:'court',boss:['end'],p:{tile:['#2a2418','#241e14','#30281c'],cab:'#e0c040',grout:'#14100a',vein:'#3a3020',lawn:'#2a2418',lawn2:'#221c12',blade:'#4a3e24',hedge:'#140f08',hedgeL:'#2a2010',fl:['#e0c040','#ffffff','#c01838','#8a60ff','#ffe080'],water:'#e0c040',water2:'#3a2a08',marble:'#a89a78',gold:'#ffd040',shade:'rgba(0,0,0,.45)',tree:'#0a0804'}}
+];
+const FRAG=[
+ '花園的大理石上刻著一行字：「此園為封印而建。」魔王想不起自己為什麼被封印，只記得一道溫柔的光。',
+ '迷宮中心埋著一把生鏽的鑰匙。冰霜巫妖倒下前低聲說：「仙后把你關在這裡，是為了保護你，還是保護花園？」',
+ '湖面映出魔王過去的模樣：他曾和一位仙女並肩站在這座湖邊。那位仙女，戴著王冠。',
+ '冰層裡封著一封信：「若有一天凋零吞沒了我，請你吞下我，別讓它擴散。」署名是仙后。',
+ '落葉散去，夜空亮起不屬於花園的星光。遠方傳來號角聲：人類的聖騎士團，已經越過了花園的圍牆。\n世界即將翻轉……',
+ '聖騎士團長倒下前說：「我們不是來殺你的，是來殺凋零的。可是你……身上也有凋零的味道。」',
+ '溫室的種子庫裡，每一顆種子都在枯萎。凋零不是外來的詛咒，它是從花園深處長出來的。',
+ '歷代守園人的墓碑上刻著同一個名字。魔王讀了三遍，才認出那是自己的名字。',
+ '仙后的光在你體內輕聲說：「謝謝你遵守約定。」凋零的根，就在深淵的最底部。',
+ '凋零魔將，其實是千年前被魔王吞下、又吐出來的「恐懼」。它一直在這裡等你回來。',
+ '血月是被凋零染紅的月亮。魔王每吞噬一次，月亮就更紅一分。你是在拯救花園，還是在餵養它？',
+ '雷霆巨像守著塔頂的一面鏡子。鏡子裡的魔王，沒有角，也沒有翅膀。',
+ '虛空裡漂浮著無數座花園，每一座都有一個魔王，而每一個都失敗了。',
+ '所有魔將都在你面前跪下：「只有你能面對終焉，因為終焉，就是你。」',
+ '終焉之力倒下時露出了臉：那是你自己的臉。它笑著說：「萬魔殿見。」',
+ '萬魔殿的最後一扇門後，什麼都沒有，只有一朵剛開的花。'
 ];
 const BT={queen:{n:'吸血鬼女王',pick:['leech','bats']},lich:{n:'冰霜巫妖',pick:['freeze','summon']},angel:{n:'墮落天使',pick:['flight','beam']},fq:{n:'仙后'},lord:{n:'凋零魔將'},end:{n:'終焉之力'},templar:{n:'聖騎士團長',pick:['flight','beam']},titan:{n:'雷霆巨像',pick:['freeze','beam']}};
 let WALLS=[];
@@ -400,7 +434,7 @@ function spawning(dt){
 /* ---------- combat ---------- */
 function heal(v){G.P.hp=Math.min(G.P.max,G.P.hp+v)}
 const guards=()=>G.es.some(o=>!o.dead&&o.b&&o.b.guard);
-function hurt(e,d,silent){if(e.dead)return;d*=(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci)ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if(big||isBoss(e)||R()<.35){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
+function hurt(e,d,silent){if(e.dead)return;d*=(1+Math.min(1,.01*(G.lv-1)))*(1+.01*(G.pw||0))*(afu('a_final')?1.5:1);if(G.A){const low=e.hp<e.max*.3;if(afx('exec')&&low)d*=1+.15*afx('exec');if(afu('a_behead')&&!isBoss(e)&&e.hp<e.max*.15)d=e.hp+1;let cr=.05*afx('crit')+(G.R&&G.R.end?.05:0)+(afu('a_behead')&&isBoss(e)&&low?.2:0);if(cr&&R()<cr){d*=2;e.crit=1;if(afu('a_blood')){heal(2);for(const o of G.es)if(o!==e&&!o.dead&&hostile(o)&&hyp(o.x-e.x,o.y-e.y)<70){o.hp-=d*.5;if(o.hp<=0)kill(o)}}}if(afx('vamp'))heal(d*.005*afx('vamp'))}if(e.dive>0)return;if(e.halo){e.halo=0;e.fl=.15;G.fx.push({ring:1,x:e.x,y:e.y,r:22,t:0,life:.3,c:'#fff1b8'});return}if(e.k==='paladin'&&!(e.dash>0))d*=.35;if(e.k==='templar'&&!(e.dash>0))d*=.6;if(e.sh>G.t)d*=.6;if(e===G.boss&&e.b&&e.b.w&&e.b.w.length&&guards())d*=.4;if(e.inv>0)return;if(e.k==='end'){d*=e.hp<e.max*.25?.42:.5;e.lastHit=G.t}if(e.elite==='shield')d*=.5;e.hp-=d;e.fl=.1;if(!silent&&G.K){const ci=cry('ice'),cf=cry('fire');if(ci&&R()<.04*ci)ice(e,.8);if(cf){e.burn=G.t+2;e.bd=3*cf*(1+.2*G.ci)}}if(d>=3&&!silent){const big=e.crit||d>=60;if((SV.opt?.num!==false)&&(big||isBoss(e)||R()<.35)){if(G.fx.length<420)G.fx.push({txt:String(Math.round(d)),x:e.x+(R()-.5)*14,y:e.y-e.r-6,vx:0,vy:-55,t:0,life:.6,c:e.crit?'#ffd23e':isBoss(e)?'#ffb0c0':'#ffffff',sz:e.crit?22:isBoss(e)?16:13})}Music.sfx(e.crit?'crit':'hit');if(e.crit){G.hs=Math.max(G.hs||0,.035);shake=Math.max(shake,.08)}}e.crit=0;if(lvl('leech'))heal(Math.min(d,e.hp+d)*.02*lvl('leech'));if(e.hp<=0)kill(e)}
 function kill(e){
  e.dead=true;G.kills++;
  if(isBoss(e))dropCrystal(e,6);else if(e.elite)dropCrystal(e,3);else if(R()<.04)dropCrystal(e,1);
@@ -709,7 +743,7 @@ function update(dt){
 let cam={x:0,y:0};
 function drawWorld(){
  const P=G.P;cam.x=P.x-W/2;cam.y=P.y-H/2;
- let sx=0,sy=0;if(shake>0&&!calm){sx=(R()-.5)*12*shake;sy=(R()-.5)*12*shake}
+ let sx=0,sy=0;if(shake>0&&!calm&&SV.opt?.shake!==false){sx=(R()-.5)*12*shake;sy=(R()-.5)*12*shake}
  cam.x+=sx;cam.y+=sy;
  ctx.fillStyle='#120c14';ctx.fillRect(0,0,W,H);
  ctx.drawImage(lush,cam.x,cam.y,W,H,0,0,W,H);
@@ -941,7 +975,7 @@ function say(t){const b=$('banner');b.textContent=t;b.classList.add('on');banner
 
 /* ---------- music: a different synthesized track per chapter ---------- */
 const Music=(()=>{
- let ac=null,master,bus,dly,on=true,cur=null,last={},lv=1,step=0,nextT=0,timer=null,seedM=1;
+ let ac=null,master,bus,fxB=null,outB=null,mv=1,fv=1,dly,on=true,cur=null,last={},lv=1,step=0,nextT=0,timer=null,seedM=1;
  const TR={
   title:{bpm:72,root:57,sc:[0,2,3,5,7,8,10],prog:[0,5,3,4],lead:'triangle',pad:'sine',bass:'sine',bell:0,drum:0,arp:0,dens:.35},
   0:{bpm:96,root:60,sc:[0,2,4,5,7,9,11],prog:[0,3,4,0],lead:'square',pad:'triangle',bass:'triangle',bell:0,drum:1,arp:1,dens:.55,cut:2200},
@@ -967,7 +1001,7 @@ const Music=(()=>{
   if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{ac=new C()}catch(e){return}
   master=ac.createGain();master.gain.value=on?.55:0;master.connect(ac.destination);
-  bus=ac.createGain();bus.gain.value=1;bus.connect(master);
+  bus=ac.createGain();bus.gain.value=mv;bus.connect(master);fxB=ac.createGain();fxB.gain.value=fv;fxB.connect(master);
   dly=ac.createDelay(1);dly.delayTime.value=.33;const fb=ac.createGain();fb.gain.value=.32;const wet=ac.createGain();wet.gain.value=.25;
   bus.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(master);
   timer=setInterval(tick,25);
@@ -975,7 +1009,7 @@ const Music=(()=>{
  function note(t,m,dur,type,vol,cut,atk){
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);
   let n=o;if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o.connect(f);n=f}
-  n.connect(g);g.connect(bus);const a=atk||.01;
+  n.connect(g);g.connect(outB||bus);const a=atk||.01;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   o.start(t);o.stop(t+dur+.05);
  }
@@ -983,9 +1017,9 @@ const Music=(()=>{
  function noise(t,dur,vol,hp){
   if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=hp;
-  s.connect(f);f.connect(g);g.connect(bus);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.start(t);s.stop(t+dur);
+  s.connect(f);f.connect(g);g.connect(outB||bus);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.start(t);s.stop(t+dur);
  }
- function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.25)}
+ function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(outB||bus);o.start(t);o.stop(t+.25)}
  function tick(){
   if(!ac||cur==null||ac.state!=='running')return;
   const T=TR[cur],sp=60/T.bpm/4;
@@ -1006,7 +1040,8 @@ const Music=(()=>{
  }
  return{
   init,
-  sfx(kind){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime,n=performance.now();if((last[kind]||0)>n-({hit:45,eat:35}[kind]||60))return;last[kind]=n;
+  vol(m,f){mv=m;fv=f;if(bus){bus.gain.value=m;fxB.gain.value=f}},
+  sfx(kind){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime,n=performance.now();if((last[kind]||0)>n-({hit:45,eat:35}[kind]||60))return;last[kind]=n;outB=fxB;try{
    if(kind==='hit')noise(t,.05,.09,1500);
    else if(kind==='crit'){noise(t,.08,.14,2500);note(t,88,.12,'square',.05,4000)}
    else if(kind==='eat')note(t,84+(Math.random()*5|0),.08,'sine',.06);
@@ -1016,7 +1051,7 @@ const Music=(()=>{
    else if(kind==='chest')[79,83,86,91].forEach((m,i)=>note(t+i*.05,m,.3,'sine',.07));
    else if(kind==='elite')note(t,60,.4,'sawtooth',.07,1200);
    else if(kind==='goal')[84,88,91].forEach((m,i)=>note(t+i*.09,m,.35,'triangle',.08));
-  },
+  }finally{outB=null}},
   set(k){init();if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});if(cur===k)return;cur=k;step=0;nextT=ac.currentTime+.1},
   level(v){lv=v},
   mute(m){on=!m;if(master)master.gain.setTargetAtTime(on?.55:0,ac.currentTime,.05)},
@@ -1033,7 +1068,7 @@ function finish(win,st){
  else if(st==='zom'){SV.run=null;t='黑暗結局：凋零花園之王';p='你吞下了被染黑的仙后，又打倒了凋零魔將，最後連終焉之力也被你吞下。整座花園在你腳下枯萎，你是這片廢園唯一的王。'}
  else if((SV.run=null)||G.c.L>=G.c.D){t='淨化結局：花園重新綻放';p='你趕在仙后變異之前吞下了她的光，再擊碎了凋零魔將與終焉之力。魔氣散去，花再一次盛開，而你成了花園的守護者。'}
  else{t='混沌結局：光與暗在你體內交戰';p='你吞下了仙后，也吞下了凋零魔將和終焉之力，身體卻早已屬於黑暗。花園一半盛開、一半凋零，就像你自己。'}
- best=Math.max(best,G.t);if(win){SV.unlocked=16;SV.cleared={...(SV.cleared||{}),[G.aura]:1};if(SV.cleared.dark&&SV.cleared.blood){t='真結局：魔王與花園';p='你用暗與血兩種魔氣走完了這座花園。終焉之力在你體內安靜下來，你終於明白：凋零與綻放本來就是同一件事。魔王不再奪取，而是守著這座會枯萎、也會重生的花園。'}SV.run=null;persist()}
+ best=Math.max(best,G.t);if(win){SV.unlocked=16;SV.cleared={...(SV.cleared||{}),[G.aura]:1};if(SV.cleared.dark&&SV.cleared.blood){t='真結局：魔王與花園';p='你用暗與血兩種魔氣走完了這座花園。終焉之力在你體內安靜下來，你終於明白：凋零與綻放本來就是同一件事。魔王不再奪取，而是守著這座會枯萎、也會重生的花園。\n……而在花園的圍牆之外，另一座花園，正在悄悄凋零。'}SV.run=null;persist()}
  $('endT').textContent=t;$('endP').textContent=p;$('again').textContent=win?'回到標題':'重新挑戰這一章';$('again').dataset.m=win?'title':'retry';$('next2').hidden=true;
  $('endS').innerHTML=[[fmt(G.t),'時間'],[G.eaten,'吞噬'],[G.f.p,'純淨時吞噬'],[G.f.c,'臨界時吞噬'],[G.f.z,'變異後吞噬'],['Lv '+G.lv,'等級']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');
  $('end').hidden=false;$('again').focus();
@@ -1044,30 +1079,38 @@ function chapterClear(){
  let bonus=0;for(const g of G.goals||[])if(g.end&&!g.done){if((g.id==='nohit'&&!G.bossHit)||(g.id==='speed'&&G.t<160)){g.done=1;bonus++}}
  G.clear=0;state='end';$('pz').hidden=true;
  const ci=G.ci,nx=ci+1;SV.unlocked=Math.max(SV.unlocked,nx);if(ci===5&&!SV.blood){SV.blood=1;say('解鎖新魔氣：血之魔氣')}SV.run={ci:nx,snap:snapOf()};persist();
- $('endT').textContent=`第${NUM[ci]}章　${CH[ci].n}　通關！`;
+ $('endT').textContent=`第${NUM[ci]}章　${CH[ci].n}　通關！`;SV.frag=SV.frag||[];if(!SV.frag.includes(ci))SV.frag.push(ci);
  $('endP').textContent=`能力和等級會帶到下一章，但下一章的敵人也會更強。${ci===5?'\n解鎖了「血之魔氣」：魔氣圈縮小 15%，但圈內敵人會持續受傷，圈內擊殺會回血，仙女變異更快。可在標題畫面或下面的按鈕切換。':''}\n下一章：第${NUM[nx]}章「${CH[nx].n}」——${CH[nx].d}`;$('auraBtn').hidden=!SV.blood;auraLabel();
- $('endS').innerHTML=[[fmt(G.t),'時間'],[G.eaten,'總吞噬'],['Lv '+G.lv,'等級'],[Object.keys(G.S).length,'技能數'],...(G.goals||[]).map(g=>[g.done?'✓':'✗',g.n])].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')+(bonus?`<div><b>+${bonus}</b>下一章開始時的免費升級</div>`:'');SV.run.snap.bonus=bonus;persist();
+ $('endS').innerHTML=`<div style="grid-column:1/-1" class="frag"><b>記憶碎片 ${ci+1}／${CH.length}</b><br>${FRAG[ci].replace(/\n/g,'<br>')}</div>`+[[fmt(G.t),'時間'],[G.eaten,'總吞噬'],['Lv '+G.lv,'等級'],[Object.keys(G.S).length,'技能數'],...(G.goals||[]).map(g=>[g.done?'✓':'✗',g.n])].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('')+(bonus?`<div><b>+${bonus}</b>下一章開始時的免費升級</div>`:'');SV.run.snap.bonus=bonus;persist();
  $('next2').hidden=false;$('next2').textContent=`前往第${NUM[nx]}章`;$('again').textContent='回到標題';$('again').dataset.m='title';
  $('end').hidden=false;$('next2').focus();
 }
 function diffLabel(){$('diffBtn').textContent=`難度：${dif().n}（點擊切換）`}
 function auraLabel(){diffLabel();const t=`魔氣：${SV.aura==='blood'?'血之魔氣':'暗之魔氣'}（點擊切換）`;$('auraBtn').textContent=t;$('auraBtn2').textContent=t;$('auraBtn2').hidden=!SV.blood||state!=='end'}
+function openSettings(){const o=SV.opt||{};$('vMus').value=o.mv??60;$('vFx').value=o.fv??80;$('tNum').checked=o.num!==false;$('tShake').checked=o.shake!==false;updSet();$('settings').hidden=false;$('setClose').focus()}
+function updSet(){SV.opt={mv:+$('vMus').value,fv:+$('vFx').value,num:$('tNum').checked,shake:$('tShake').checked};$('vMusT').textContent=SV.opt.mv;$('vFxT').textContent=SV.opt.fv;Music.vol(SV.opt.mv/60,SV.opt.fv/80);persist()}
+let cfCb=null;function ask(t,p,cb){$('cfT').textContent=t;$('cfP').textContent=p;cfCb=cb;$('confirm').hidden=false;$('cfNo').focus()}
 function title(){Music.set('title');
  state='title';$('pz').hidden=true;['end','pick','pause'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
  const r=SV.run;$('cont').hidden=!r;if(r)$('cont').textContent=`繼續：第${NUM[r.ci]}章　${CH[r.ci].n}`;
- $('auraBtn').hidden=!SV.blood;auraLabel();$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
+ $('auraBtn').hidden=!SV.blood;auraLabel();$('hook').innerHTML=`記憶碎片 ${(SV.frag||[]).length}／${CH.length}　·　<span title="未解鎖">？？之魔氣：${SV.cleared&&SV.cleared.dark&&SV.cleared.blood?'你聽見花園外傳來呼喚……（即將更新）':'當暗與血都走到終點……'}</span>`;$('chs').innerHTML=CH.map((c,i)=>`<div class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
 }
 function pause(on){joy=null;Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
 $('pz').onclick=()=>pause(true);
+['vMus','vFx','tNum','tShake'].forEach(i=>$(i).addEventListener('input',updSet));
+$('setBtn').onclick=openSettings;$('setBtn2').onclick=openSettings;$('setClose').onclick=()=>{$('settings').hidden=true};
+$('cfNo').onclick=()=>{$('confirm').hidden=true;cfCb=null};$('cfYes').onclick=()=>{$('confirm').hidden=true;const c=cfCb;cfCb=null;c&&c()};
+$('toTitle').onclick=()=>ask('回到標題？','這一章的進度不會保留，下次會從這一章的開頭開始。',()=>{$('pause').hidden=true;title()});
+$('resetAll').onclick=()=>ask('清除所有進度？','章節進度、魔氣、結局紀錄和記憶碎片都會被刪除，無法復原。',()=>{const keep=SV.opt;SV={unlocked:0,endSt:null,run:null,opt:keep};persist();$('settings').hidden=true;title()});
 $('diffBtn').onclick=()=>{SV.diff=SV.diff==='easy'?'normal':SV.diff==='hard'?'easy':'hard';if(!DF[SV.diff])SV.diff='normal';persist();diffLabel()};
-const tgA=()=>{SV.aura=SV.aura==='blood'?'dark':'blood';persist();auraLabel()};$('auraBtn').onclick=tgA;$('auraBtn2').onclick=tgA;$('go').onclick=begin;$('cont').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('next2').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('again').onclick=()=>{if($('again').dataset.m==='retry'&&SV.run)play(SV.run.ci,SV.run.snap);else title()};$('resume').onclick=()=>pause(false);
+const tgA=()=>{SV.aura=SV.aura==='blood'?'dark':'blood';persist();auraLabel()};$('auraBtn').onclick=tgA;$('auraBtn2').onclick=tgA;$('go').onclick=()=>{if(SV.run&&SV.run.ci>0)ask('從第一章重新開始？',`目前進度在第${NUM[SV.run.ci]}章，重新開始會覆蓋這個進度（結局紀錄和記憶碎片會保留）。`,begin);else begin()};$('cont').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('next2').onclick=()=>{const r=SV.run;if(r)play(r.ci,r.snap)};$('again').onclick=()=>{if($('again').dataset.m==='retry'&&SV.run)play(SV.run.ci,SV.run.snap);else title()};$('resume').onclick=()=>pause(false);
 const setMute=m=>{SV.mute=m;persist();Music.mute(m);$('mu').classList.toggle('off',m);$('mu').setAttribute('aria-pressed',String(!m))};
 $('mu').onclick=()=>{Music.init();setMute(!SV.mute);if(!SV.mute)Music.set(state==='title'?'title':G?G.ci:'title')};
 addEventListener('pointerdown',()=>{Music.init();Music.set(state==='play'||state==='pick'||state==='pause'?G.ci:state==='title'?'title':(G?G.ci:'title'))},{once:true});
 addEventListener('keydown',e=>{
  if(e.code==='KeyM'&&!e.repeat){Music.init();setMute(!SV.mute);return}
  if(state==='pick'&&/^Digit[123]$/.test(e.code)){choose(+e.code.slice(5)-1);return}
- if(e.code==='Escape'){pause(state==='play');return}
+ if(e.code==='Escape'){if(!$('settings').hidden){$('settings').hidden=true;return}if(!$('confirm').hidden){$('confirm').hidden=true;return}pause(state==='play');return}
  if(state==='play'&&e.code==='Space')e.preventDefault();
  if(state==='play'&&e.code.startsWith('Arrow'))e.preventDefault();
  keys.add(e.code);
@@ -1091,7 +1134,7 @@ function frame(now){
 }
 function start(data){
  best=(data&&data.best)||0;
- newGame(SV.run?SV.run.ci:0,null);drawWorld();title();if(SV.mute){Music.mute(true);$('mu').classList.add('off')}
+ newGame(SV.run?SV.run.ci:0,null);drawWorld();title();if(SV.opt)Music.vol((SV.opt.mv??60)/60,(SV.opt.fv??80)/80);if(SV.mute){Music.mute(true);$('mu').classList.add('off')}
  requestAnimationFrame(frame);
 }
 window.claude?.hot?.snapshot?.(()=>({best}));
