@@ -8,7 +8,7 @@ DIFF = sys.argv[1] if len(sys.argv) > 1 else 'normal'
 KING = sys.argv[2] if len(sys.argv) > 2 else 'blood'
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-src = src.replace("\n{\n", "\n{window.__t=()=>({G,state,SV,play,update,keys,keyT,openPick,snapOf,FOUNTAINS,WORLD,BOSS:()=>BOSS,setState:v=>state=v});\n", 1)
+src = src.replace("\n{\n", "\n{window.__t=()=>({G,state,SV,play,update,keys,keyT,openPick,snapOf,testBuild,FOUNTAINS,WORLD,BOSS:()=>BOSS,setState:v=>state=v});\n", 1)
 tmp = os.path.join(tempfile.gettempdir(), 'garden_bot.html'); open(tmp, 'w', encoding='utf-8').write(src)
 
 BOT_JS = r"""
@@ -49,6 +49,7 @@ with sync_playwright() as p:
     snap = None
     for ci in range(int(os.environ.get('FROM','0')),int(os.environ.get('TO','16'))):
         tries = 0
+        if os.environ.get('PRESET'): snap = pg.evaluate(f"__t().testBuild({ci})")
         while True:
             r = pg.evaluate(BOT_JS + f"({ci},{json.dumps(snap)},260)")
             if 'err' in r: print('ERROR', ci + 1, r['err']); break
