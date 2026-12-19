@@ -18,7 +18,8 @@ shutil.rmtree(DIST, ignore_errors=True)
 for ed in ('demo', 'full'):
     out = os.path.join(DIST, ed)
     os.makedirs(out)
-    html = src.replace(key, f"const EDITION='{ed}',BUY_URL='{buy_url}';")
+    html = src.replace(key, f"const EDITION='{ed}',BUY_URL='{buy_url}';").replace('const ALLOW_TEST=true;', 'const ALLOW_TEST=false;')
+    assert 'const ALLOW_TEST=false;' in html, '找不到測試模式開關'
     if ed == 'demo':
         html = html.replace('id="verTag" style="opacity:.7">', 'id="verTag" style="opacity:.7">試玩版 ')
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)

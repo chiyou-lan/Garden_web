@@ -95,13 +95,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  #banner{font-size:22px;top:28%;padding:0 12px}
 }
 
-#buyBtn[hidden],#repBtn[hidden]{display:none!important}
+#buyBtn[hidden],#repBtn[hidden],#testHud[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
  <h1>凋零花園</h1>
- <p>混合版原型 <span id="verTag" style="opacity:.7">v1.56</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
+ <p>混合版原型 <span id="verTag" style="opacity:.7">v1.57</span>　<span class="keys">移動 <kbd>WASD</kbd> 或方向鍵，暫停 <kbd>Esc</kbd>，音樂 <kbd>M</kbd></span><span class="touch">手指拖曳畫面移動，右下角按鈕暫停</span></p>
 </header>
 <main id="stage">
  <canvas id="cv" aria-label="遊戲畫面"></canvas>
@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <h2>凋零花園</h2>
    <p>你是失去力量的魔王，要穿過仙女花園的<b>十六個章節</b>，每章約 3 分鐘，每章都有自己的規則和新敵人；第六章世界會翻轉，第十五章規則會崩壞。能力和等級會一路帶到下一章，但敵人也一章比一章強。第九章迎戰<b>仙后</b>，第十章面對<b style="color:#ff6a8a">凋零魔將</b>，第十四章所有魔將輪番復活，第十五章等著你的是<b style="color:#e0d0ff">終焉之力</b>，最後的第十六章「萬魔殿」沒有小兵，只有不斷降臨的魔將。</p>
    <div id="chs"></div>
-   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.56（2026-12-17）</p>
+   <p class="small" id="hook"></p><p class="small" id="verLine" style="opacity:.6;text-align:right;margin:2px 0">版本 v1.57（2026-12-17）</p>
    <img id="kingImg" alt="" style="display:block;margin:4px auto;height:min(30vh,220px);filter:drop-shadow(0 0 14px rgba(160,60,200,.45));cursor:pointer"><p class="small" id="kingD"></p>
    <p>你只要移動，攻擊會自動發動，碰到殘骸就會吞噬。仙女走進你腳下的<b class="tD">魔氣圈</b>會開始變異，什麼時候打倒她由你的距離決定：</p>
    <div class="three">
@@ -130,7 +130,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div><b class="tD">變異後</b>魔氣兩倍，但她會反過來攻擊你</div>
    </div>
    <p>打倒敵人有機會掉落<b style="color:#7fe8ff">冰</b>、<b style="color:#ff7a30">火</b>、<b>雪</b>三種水晶，每收集 10 片，那種屬性就升一級（最高 Lv 5），會一路帶到下一章。退開一點，還沒變完的仙女會慢慢恢復。每章會遇到魔將，越後面的章節魔將越強，還會多出新招式；吞噬後可以二選一拿走能力。兩種能力都升到 Lv 2 就可能融合，共有 17 種融合等你發現。花園裡會出現<b style="color:#ffe27a">寶箱</b>，跟著金色箭頭去撿，可以一次吸來全地圖的殘骸。</p>
-   <p class="small">v1.56 難度曲線：第 1～3 章入門、第 4～6 章中等、第 7～10 章困難、第 11～16 章極難。後期平衡：技能融合從第五章開始開放，要用「融合核心」（第五章起打倒魔將取得），每章能融合的數量有上限；回血每秒有上限，第七章起回血效果遞減（第十一章起只剩一半）；第七章起魔將會蓄力重擊，看到紅圈要閃開。這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
+   <p class="small">v1.57 難度曲線：第 1～3 章入門、第 4～6 章中等、第 7～10 章困難、第 11～16 章極難。後期平衡：技能融合從第五章開始開放，要用「融合核心」（第五章起打倒魔將取得），每章能融合的數量有上限；回血每秒有上限，第七章起回血效果遞減（第十一章起只剩一半）；第七章起魔將會蓄力重擊，看到紅圈要閃開。這一版比較難：敵人更多、更硬，魔將招式更兇。每一章都有自己的配樂（右下角 ♪ 或 M 鍵開關）。驗證玩法用的原型，角色和場景都是暫時造型。手機可以拖曳畫面移動。</p>
    <div class="btns"><button class="go alt" id="kingBtn" type="button"></button><button class="go alt" id="cxBtn" type="button">圖鑑與成就</button><button class="go alt" id="shopBtn" type="button">魔晶強化</button><button class="go alt" id="abyBtn" type="button" hidden></button><button class="go alt" id="dayBtn" type="button">每日挑戰</button><button class="go alt" id="setBtn" type="button">設定</button><button class="go alt" id="diffBtn" type="button"></button><button class="go alt" id="auraBtn" type="button" hidden></button><button class="go" id="cont" type="button" hidden></button><button class="go alt" id="go" type="button">從第一章開始</button></div>
   </div>
  </div>
@@ -158,6 +158,23 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  </div>
  <div class="ov" id="codex" hidden>
   <div class="box wide"><h2>圖鑑與成就</h2><div id="cxBody"></div><div class="btns"><button class="go" id="cxClose" type="button">關閉</button></div></div>
+ </div>
+ <div class="ov" id="testPanel" hidden>
+  <div class="box wide"><h2>測試模式</h2><p class="small">只給開發與試玩測試用，不會影響主線進度，也不會拿到魔晶。上架用的打包檔不會有這個選單。</p>
+   <p class="small">直接跳到某一章（會給你「正常玩到這章大約會有」的等級、技能和詞條）：</p>
+   <div id="tpCh" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>
+   <div class="btns" style="flex-wrap:wrap;gap:8px;margin-top:10px">
+    <button class="go alt" id="tpSpd" type="button">速度 ×1</button>
+    <button class="go alt" id="tpInv" type="button">無敵：關</button>
+    <button class="go" id="tpClose" type="button">關閉</button>
+   </div>
+   <p class="small" style="opacity:.75">遊戲中：右上角會出現測試按鈕（魔將馬上出現、切換速度、無敵）；電腦也可以按 B 叫出魔將。</p>
+  </div>
+ </div>
+ <div id="testHud" hidden style="position:fixed;top:calc(100px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));z-index:30;display:flex;flex-direction:column;gap:6px">
+  <button class="go alt" id="thBoss" type="button" style="padding:4px 10px;font-size:12px">魔將</button>
+  <button class="go alt" id="thSpd" type="button" style="padding:4px 10px;font-size:12px">×1</button>
+  <button class="go alt" id="thInv" type="button" style="padding:4px 10px;font-size:12px">無敵關</button>
  </div>
  <div class="ov" id="shop" hidden>
   <div class="box wide"><h2>魔晶強化</h2><p class="small" id="shopP"></p><div id="shopBody"></div><div class="btns"><button class="go" id="shopClose" type="button">關閉</button></div></div>
@@ -414,7 +431,7 @@ const FUSE=[
  {id:'e_rot',n:'進化：凋零領域',evo:1,lv:[5,1],need:['rot','purify'],d:'腐蝕魔氣的傷害 ×3'},
 ];
 const LATE_FU=['holyblood','bloodarmy','bloodnova','bloodice'];/* v1.25：回血型融合第八章起才出現 */
-/* v1.56 章節難度分級：1～3 章入門、4～6 章中等、7～10 章困難、11～16 章極難 */
+/* v1.57 章節難度分級：1～3 章入門、4～6 章中等、7～10 章困難、11～16 章極難 */
 const TIERS=[{n:'入門',hp:.8,dmg:.75,q:.85},{n:'中等',hp:1.05,dmg:1,q:1},{n:'困難',hp:1.4,dmg:1.3,q:1.1},{n:'困難',hp:1.55,dmg:1.4,q:1.15},{n:'極難',hp:2.1,dmg:1.85,q:1.3}];
 const tierOf=ci=>ci<3?0:ci<6?1:ci<9?2:ci<10?3:4,TIER=()=>TIERS[tierOf(G.ci)];
 /* v1.27 技能融合第 5 章（ci>=4）起才開放 */
@@ -478,7 +495,7 @@ function spawning(dt){
  if(G.ci===0&&!G.daily){if(!G.tip1&&t>4.5){G.tip1=1;say(matchMedia('(pointer:coarse)').matches?'手指拖曳移動，魔王會自動攻擊':'用 WASD 或方向鍵移動，魔王會自動攻擊')}if(!G.tip2&&t>12){G.tip2=1;say('靠近被打倒的敵人殘骸就能吞噬、升級')}if(!G.tip3&&t>22){G.tip3=1;say('受傷時走進綠色虛線圈的泉水，可以補血')}}
  if(G.ci<=1&&G.bi<BOSS.length&&!G.boss&&G.bwarn!==G.bi&&t>=BOSS[G.bi].at-8){G.bwarn=G.bi;say(BOSS[G.bi].n+'快來了：看到地上的圓圈就走開')}
  if(G.rules.has('chaos')){G.crT-=dt;if(G.crT<=0){G.crT=30;let n;do n=CR[R()*CR.length|0];while(n===G.cr);G.cr=n;say('規則崩壞：'+CRN[n])}G.shT-=dt;if(G.shT<=0){G.shT=35;spawn('shadow');say('魔王之影出現了：它會用你的招式')}}
- if(G.rules.has('bossrush')&&t<160){G.rushT=(G.rushT??3)-dt;const alive=G.es.filter(e=>!e.dead&&isBoss(e)).length;if(G.rushT<=0&&alive<3){G.rushT=15;/* v1.56 萬魔殿：每 15 秒一位、同時最多 3 位 */const pool=['queen','lich','angel','templar','titan','lord'],k=pool[R()*pool.length|0],a=R()*TAU,e=spawn(k,clamp(G.P.x+Math.cos(a)*320,60,WORLD-60),clamp(G.P.y+Math.sin(a)*320,60,WORLD-60));e.b={k,...BT[k]};bossPic(k);say('魔將降臨：'+BT[k].n);shake=.4}}
+ if(G.rules.has('bossrush')&&t<160){G.rushT=(G.rushT??3)-dt;const alive=G.es.filter(e=>!e.dead&&isBoss(e)).length;if(G.rushT<=0&&alive<3){G.rushT=15;/* v1.57 萬魔殿：每 15 秒一位、同時最多 3 位 */const pool=['queen','lich','angel','templar','titan','lord'],k=pool[R()*pool.length|0],a=R()*TAU,e=spawn(k,clamp(G.P.x+Math.cos(a)*320,60,WORLD-60),clamp(G.P.y+Math.sin(a)*320,60,WORLD-60));e.b={k,...BT[k]};bossPic(k);say('魔將降臨：'+BT[k].n);shake=.4}}
  if(rule('bloodmoon')){G.bmT=(G.bmT??15)-dt;if(G.bmT<=0){G.bmT=25;G.bm=10;say('血月升起：敵人變快變兇！')}}if(G.bm>0)G.bm-=dt;
  if(rule('thunder')){G.thT=(G.thT??2)-dt;if(G.thT<=0){G.thT=2.5;const a=R()*TAU,q=R()*150;G.ice.push({x:P.x+Math.cos(a)*q,y:P.y+Math.sin(a)*q,r:46,t:0,zap:1})}}
  if(G.ci>=6&&G.boss&&!G.boss.dead){G.slT=(G.slT??8)-dt;if(G.slT<=0){G.slT=G.boss.hp<G.boss.max*.5?9:12;G.ice.push({x:P.x,y:P.y,r:120,t:0,slam:1});if(!G.slSaid){G.slSaid=1;say(G.boss.b.n+'蓄力重擊：快離開紅圈！')}}}
@@ -519,11 +536,11 @@ function kill(e){
  if(e===G.boss){G.boss=null;if(G.bi<BOSS.length)G.nextAt=Math.max(BOSS[G.bi].at,G.t+(BOSS[G.bi].k==='lord'?10:14));say(e.b.n+'倒下了，走過去吞噬！');shake=.5;G.eb=[]}
 }
 function thornBurst(){const r=128*(1+fl('a_storm')),dm=30*afx('thorn');for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-G.P.x,o.y-G.P.y)<r+o.r)hurt(o,dm);G.fx.push({ring:1,x:G.P.x,y:G.P.y,r,t:0,life:.3,c:'#ff9a40'})}
-function slamHit(){const P=G.P;if(P.inv>0||G.fly>0||state!=='play')return;const _h0=P.hp;P.hp-=P.max*.35*dif().dmg;recHit('魔將重擊（紅圈）',_h0-P.hp);P.inv=.6;shake=Math.max(shake,.4);Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;G.fx.push({txt:'重擊！',x:P.x,y:P.y-40,vx:0,vy:-40,t:0,life:.9,c:'#ff5060',sz:18});if(P.hp<=0){P.hp=0;finish(false)}}
+function slamHit(){const P=G.P;if(P.inv>0||G.fly>0||state!=='play'||(G.test&&TEST.inv))return;const _h0=P.hp;P.hp-=P.max*.35*dif().dmg;recHit('魔將重擊（紅圈）',_h0-P.hp);P.inv=.6;shake=Math.max(shake,.4);Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;G.fx.push({txt:'重擊！',x:P.x,y:P.y-40,vx:0,vy:-40,t:0,life:.9,c:'#ff5060',sz:18});if(P.hp<=0){P.hp=0;finish(false)}}
 const ENM={fairy:'仙女',thrall:'信徒',bat:'蝙蝠',skel:'骷髏',vine:'荊棘藤',naiad:'水妖',snow:'雪人',snowlet:'小雪人',crow:'稻草人',paladin:'聖騎士',priest:'祭司',trap:'食人花',keeper:'守墓人',fknight:'仙女騎士',seed:'凋零之種',shadow:'魔王之影',ghoul:'食屍鬼',golem:'石像',wisp:'鬼火'};const enm=e=>e&&e.b?e.b.n:(ENM[e&&e.k]||'敵人');
 function recHit(src,v){if(!G)return;G.dmgBy=G.dmgBy||{};G.dmgBy[src]=(G.dmgBy[src]||0)+v;G.lastHit=src}
 function hurtP(d,src){
- const P=G.P;if(P.inv>0||G.fly>0||state!=='play')return;if(P.hp<P.max*.5&&FOUNTAINS.length)firstTip('lowhp','生命不到一半了：走進地圖上的綠色虛線圈（泉水）可以補血。');src=src||'未知';const _h0=P.hp;
+ const P=G.P;if(P.inv>0||G.fly>0||state!=='play'||(G.test&&TEST.inv))return;if(P.hp<P.max*.5&&FOUNTAINS.length)firstTip('lowhp','生命不到一半了：走進地圖上的綠色虛線圈（泉水）可以補血。');src=src||'未知';const _h0=P.hp;
  if(G.R&&G.R.templar&&(G.shield||0)>0){G.shield=0;P.inv=.4;G.fx.push({ring:1,x:P.x,y:P.y,r:40,t:0,life:.3,c:'#f4d27a'});return}
  if(G.R&&G.R.lich&&(G.frostCd||0)<=G.t){G.frostCd=G.t+4;for(const o of G.es)if(!o.dead&&hostile(o)&&hyp(o.x-P.x,o.y-P.y)<140)ice(o,1)}
  d*=dif().dmg*(1-.02*mu('arm'))*(1-.15*zf('z_eternal'))*(1+.25*aby())*(G.aura==='blood'?1.25:1);Music.sfx('hurt');if(G.boss&&G.boss.b&&G.boss.b.last)G.bossHit=1;
@@ -1217,9 +1234,9 @@ function dailyEnd(win){RNG=Math.random;const day=G.daily,sc=Math.round(G.eaten*1
 
 function askReplay(ci){ask(`重玩第${NUM[ci]}章「${CH[ci].n}」？`,'用你目前的能力重新挑戰這一章。通關或倒下都能拿到魔晶（可買永久強化），也能補圖鑑；但這次練出的等級、技能和詞條不會帶回主線進度。',()=>startReplay(ci))}
 function startReplay(ci){const r=SV.run;let snap;if(r&&r.snap&&r.ci>=ci)snap=JSON.parse(JSON.stringify(r.snap));else{const k=kingOk(SV.king)?SV.king:'blood',lv=8+ci*6,S={claw:Math.min(10,3+ci),...KINGS[k].start},pool=SK.map(x=>x.id).filter(i=>i!=='claw').sort(()=>R()-.5).slice(0,Math.min(6,2+Math.floor(ci/2)));pool.forEach(i=>S[i]=Math.max(S[i]||0,Math.min(10,2+ci)));snap={king:k,S,F:{},lv,xp:0,need:Math.round(6+lv*8+.6*lv*lv),eaten:0,c:{L:0,D:0,B:0,I:0},max:(k==='bone'?85:100)+lv*2}}snap.bonus=0;play(ci,snap,{replay:1})}
-function replayEnd(win){const ci=G.ci,g=gainGem(win?8+ci*3:3+ci*2+Math.floor(G.eaten/40));col();persist();state='end';$('pz').hidden=true;
- $('endT').textContent=`重玩：第${NUM[ci]}章　${win?'通關！':'挑戰結束'}`;$('endP').textContent=`獲得魔晶 ${g}（目前共 ${SV.gem||0}）。重玩不會影響主線進度，主線仍停在原本的章節。`;
- $('endS').innerHTML=[[fmt(G.t),'時間'],[G.eaten,'吞噬'],['+'+g,'魔晶']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');$('next2').hidden=true;$('again').textContent='回到標題';$('again').dataset.m='title';$('end').hidden=false;$('again').focus()}
+function replayEnd(win){$('testHud').hidden=true;const ci=G.ci,g=G.test?0:gainGem(win?8+ci*3:3+ci*2+Math.floor(G.eaten/40));col();persist();state='end';$('pz').hidden=true;
+ logRun(win?'通關（測試）':'死亡（測試）');$('endT').textContent=`${G.test?'測試模式':'重玩'}：第${NUM[ci]}章　${win?'通關！':'挑戰結束'}`;$('endP').textContent=`獲得魔晶 ${g}（目前共 ${SV.gem||0}）。重玩不會影響主線進度，主線仍停在原本的章節。`;
+ $('endS').innerHTML=statHtml(!win)+[[fmt(G.t),'時間'],[G.eaten,'吞噬'],[('Lv '+G.lv),'等級'],['+'+g,'魔晶']].map(([v,k])=>`<div><b>${v}</b>${k}</div>`).join('');$('next2').hidden=true;$('again').textContent='回到標題';$('again').dataset.m='title';$('end').hidden=false;$('again').focus()}
 
 function buyText(){return '試玩版到這裡結束。完整版還有第六章到第十六章：世界翻轉、血月、雷霆、虛空、群魔殿與終焉之力，以及冰霜魔王、骸骨魔王、真結局、深淵等級和每日挑戰。你在試玩版的進度會保留，購買完整版後可以接著玩。'}
 function showBuy(){state='end';$('pz').hidden=true;$('endT').textContent='感謝遊玩《凋零花園》試玩版';$('endP').textContent=buyText();$('endS').innerHTML='';$('next2').hidden=true;$('buyBtn').hidden=!BUY_URL;if(BUY_URL)$('buyBtn').href=BUY_URL;$('again').textContent='回到標題';$('again').dataset.m='title';$('end').hidden=false;(BUY_URL?$('buyBtn'):$('again')).focus()}
@@ -1228,11 +1245,24 @@ function showBuy(){state='end';$('pz').hidden=true;$('endT').textContent='感謝
 const VER=(document.getElementById('verTag')||{}).textContent||'';
 function topHits(n=3){const e=Object.entries((G&&G.dmgBy)||{}).sort((a,b)=>b[1]-a[1]).slice(0,n);return e.map(([k,v])=>`${k} ${Math.round(v)}`)}
 function statHtml(dead){const t=topHits();return `<div style="grid-column:1/-1;text-align:left;font-size:13px;line-height:1.6;opacity:.92">${dead&&G.lastHit?`<b style="color:#ff8a8a">擊倒你的是：${G.lastHit}</b><br>`:''}受到的傷害（前三名）：${t.length?t.join('、'):'沒有受傷'}<br><span style="opacity:.7">${VER}・${({easy:'簡單',normal:'普通',hard:'困難'})[SV.diff]||'普通'}・${KINGS[G.king||'blood'].n}${aby()?'・深淵 '+aby():''}</span></div>`}
-function logRun(kind){SV.log=(SV.log||[]).slice(-39);SV.log.push({v:VER,ch:G.ci+1,kind,lv:G.lv,t:Math.round(G.t),hp:Math.round(G.P.hp)+'/'+Math.round(G.P.max),hit:topHits(),last:kind==='死亡'?G.lastHit:'',king:G.king||'blood',diff:SV.diff||'normal',aby:aby(),day:new Date().toLocaleDateString()});persist()}
+function logRun(kind){SV.log=(SV.log||[]).slice(-39);SV.log.push({v:VER,ch:G.ci+1,kind,lv:G.lv,t:Math.round(G.t),hp:Math.round(G.P.hp)+'/'+Math.round(G.P.max),hit:topHits(),last:kind.startsWith('死亡')?G.lastHit:'',king:G.king||'blood',diff:SV.diff||'normal',aby:aby(),day:new Date().toLocaleDateString()});persist()}
 function reportText(){const L=(SV.log||[]).slice(-16);return `《凋零花園》試玩回報 ${VER}\n`+L.map(r=>`第${r.ch}章 ${r.kind}｜Lv ${r.lv}｜${Math.floor(r.t/60)}:${String(r.t%60).padStart(2,'0')}｜生命 ${r.hp}｜${KINGS[r.king]?KINGS[r.king].n:''}｜${({easy:'簡單',normal:'普通',hard:'困難'})[r.diff]||''}${r.aby?'｜深淵'+r.aby:''}${r.last?'｜擊倒：'+r.last:''}\n　傷害前三：${(r.hit||[]).join('、')||'無'}`).join('\n')}
 function copyReport(){const t=reportText();const done=()=>{$('repBtn').textContent='已複製！可以貼給開發者';setTimeout(()=>$('repBtn').textContent='複製試玩回報',2500)};try{navigator.clipboard.writeText(t).then(done,()=>{prompt('請複製下面的文字：',t)})}catch(e){prompt('請複製下面的文字：',t)}}
 let tipQ=[],tipT=0;function showTip(){if(!tipQ.length){$('tipBox').hidden=true;return}$('tipBox').innerHTML=tipQ.shift();$('tipBox').hidden=false;clearTimeout(tipT);tipT=setTimeout(showTip,7000)}
 function firstTip(id,txt){SV.seen=SV.seen||{};if(SV.seen[id]||(G&&G.daily))return;SV.seen[id]=1;persist();tipQ.push('<b style="color:#f4d27a">新系統</b>　'+txt);if($('tipBox').hidden)showTip()}
+
+/* ---------- 測試模式 ---------- */
+const ALLOW_TEST=true;const TEST={spd:1,inv:false};
+const EXPLV=[17,21,26,30,34,38,42,46,50,54,58,62,66,70,74,78];
+function testBuild(ci){const k=kingOk(SV.king)?SV.king:'blood',lv=EXPLV[ci],n=Math.min(8,3+Math.floor(ci/2)),sl=Math.min(10,2+Math.round(ci*.6));
+ const S={...KINGS[k].start};['claw','nova','spear','bolt','rot','bats','reach','petal'].slice(0,n).forEach(i=>S[i]=Math.max(S[i]||0,sl));
+ const A={};if(lv>=30){const na=Math.min(1+Math.floor(ci/4),4,AFX.length),tot=Math.floor((lv-30)/2)+1;AFX.slice(0,na).forEach((a,i)=>A[a.id]=Math.min(10,Math.max(1,Math.floor(tot/na)+(i<tot%na?1:0))))}
+ return {king:k,S,F:{},A,afxNext:lv>=30?lv+2:null,lv,xp:0,need:Math.round(6+lv*8+.6*lv*lv),eaten:0,c:{L:0,D:0,B:0,I:0},max:(k==='bone'?85:100)+lv,core:ci>=4?1:0}}
+function testLabels(){$('tpSpd').textContent='速度 ×'+TEST.spd;$('thSpd').textContent='×'+TEST.spd;$('tpInv').textContent='無敵：'+(TEST.inv?'開':'關');$('thInv').textContent=TEST.inv?'無敵開':'無敵關'}
+function openTest(){$('tpCh').innerHTML=CH.map((c,i)=>`<button class="go alt" type="button" data-ci="${i}" style="padding:6px 4px;font-size:13px">${i+1}　${c.n}</button>`).join('');$('tpCh').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('testPanel').hidden=true;startTest(+b.dataset.ci)});testLabels();$('testPanel').hidden=false}
+function startTest(ci){play(ci,testBuild(ci),{replay:1});G.test=1;$('testHud').hidden=false;say('測試模式：第'+(ci+1)+'章（Lv '+G.lv+'）')}
+function testBoss(){if(G&&G.test&&G.bi<BOSS.length){G.t=Math.max(G.t,BOSS[G.bi].at-.3);if(G.nextAt!=null)G.t=Math.max(G.t,G.nextAt)}}
+let vtN=0,vtT=0;function verTap(){if(!ALLOW_TEST)return;const n=performance.now();vtN=n-vtT<1500?vtN+1:1;vtT=n;if(vtN>=5){vtN=0;openTest()}}
 function begin(){SV.endSt=null;const k=kingOk(SV.king)?SV.king:'blood';play(0,{king:k,S:{claw:1,...KINGS[k].start},F:{},lv:1,xp:0,need:4,eaten:0,c:{L:0,D:0,B:0,I:0},max:k==='bone'?85:100})}
 function chapterClear(){
  if(G.daily){G.clear=0;dailyEnd(1);return}
@@ -1273,7 +1303,7 @@ function openCodex(){
   +'</div>';
  $('codex').hidden=false;$('cxClose').focus();
 }
-function title(){Music.set('title');
+function title(){$('testHud').hidden=true;Music.set('title');
  state='title';$('pz').hidden=true;['end','pick','pause'].forEach(i=>$(i).hidden=true);$('start').hidden=false;
  const r=SV.run;$('cont').hidden=!r;if(r)$('cont').textContent=`繼續：第${NUM[r.ci]}章　${CH[r.ci].n}`;
  kingLabel();abyLabel();$('dayBtn').textContent=`每日挑戰（今日最佳 ${(SV.daily&&SV.daily[today()])||0}）`;$('shopBtn').textContent=`魔晶強化（${SV.gem||0}）`;$('auraBtn').hidden=!SV.blood;auraLabel();$('hook').innerHTML=`記憶碎片 ${(SV.frag||[]).length}／${CH.length}　·　<span title="未解鎖">？？之魔氣：${SV.cleared&&SV.cleared.dark&&SV.cleared.blood?'你聽見花園外傳來呼喚……（即將更新）':'當暗與血都走到終點……'}</span>`;$('chs').innerHTML=CH.map((c,i)=>DEMO&&i>DEMO_LAST?`<div title="完整版內容" style="opacity:.45"><b>${NUM[i]}</b>🔒</div>`:`<div ${i<SV.unlocked?`data-ci="${i}" role="button" tabindex="0" title="重玩這一章（只拿魔晶）" style="cursor:pointer"`:''} class="${i<SV.unlocked?'ok':i===(r?r.ci:0)?'now':''}"><b>第${NUM[i]}章</b>${i<=Math.max(SV.unlocked,r?r.ci:0)?c.n:'？？？'}</div>`).join('');
@@ -1281,7 +1311,7 @@ function title(){Music.set('title');
 function pause(on){joy=null;Music.pause(on&&state==='play');if(on&&state==='play'){state='pause';$('pause').hidden=false;$('resume').focus()}else if(!on&&state==='pause'){state='play';$('pause').hidden=true}}
 $('pz').onclick=()=>pause(true);
 ['vMus','vFx','tNum','tShake'].forEach(i=>$(i).addEventListener('input',updSet));
-$('chs').onclick=ev=>{const d=ev.target.closest('[data-ci]');if(d)askReplay(+d.dataset.ci)};addEventListener('error',ev=>showErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>showErr(ev.reason));$('setBtn').onclick=openSettings;$('repBtn').onclick=copyReport;$('tipBox').onclick=showTip;$('shopBtn').onclick=openShop;$('shopClose').onclick=()=>{$('shop').hidden=true;title()};$('abyBtn').onclick=cycleAby;$('dayBtn').onclick=startDaily;$('cxBtn').onclick=openCodex;$('kingImg').onclick=()=>$('kingBtn').click();$('kingBtn').onclick=()=>{const order=['blood','ice','bone'],cur=kView||(kingOk(SV.king)?SV.king:'blood'),nx=order[(order.indexOf(cur)+1)%3];kView=nx;if(kingOk(nx)){SV.king=nx;kView=null;persist()}kingLabel()};$('cxClose').onclick=()=>{$('codex').hidden=true};$('setBtn2').onclick=openSettings;$('setClose').onclick=()=>{$('settings').hidden=true};
+$('chs').onclick=ev=>{const d=ev.target.closest('[data-ci]');if(d)askReplay(+d.dataset.ci)};addEventListener('error',ev=>showErr(ev.error||ev.message));addEventListener('unhandledrejection',ev=>showErr(ev.reason));$('setBtn').onclick=openSettings;$('verLine').onclick=verTap;$('verTag').onclick=verTap;$('tpClose').onclick=()=>$('testPanel').hidden=true;$('tpSpd').onclick=$('thSpd').onclick=()=>{TEST.spd=TEST.spd%3+1;testLabels()};$('tpInv').onclick=$('thInv').onclick=()=>{TEST.inv=!TEST.inv;testLabels()};$('thBoss').onclick=testBoss;$('repBtn').onclick=copyReport;$('tipBox').onclick=showTip;$('shopBtn').onclick=openShop;$('shopClose').onclick=()=>{$('shop').hidden=true;title()};$('abyBtn').onclick=cycleAby;$('dayBtn').onclick=startDaily;$('cxBtn').onclick=openCodex;$('kingImg').onclick=()=>$('kingBtn').click();$('kingBtn').onclick=()=>{const order=['blood','ice','bone'],cur=kView||(kingOk(SV.king)?SV.king:'blood'),nx=order[(order.indexOf(cur)+1)%3];kView=nx;if(kingOk(nx)){SV.king=nx;kView=null;persist()}kingLabel()};$('cxClose').onclick=()=>{$('codex').hidden=true};$('setBtn2').onclick=openSettings;$('setClose').onclick=()=>{$('settings').hidden=true};
 $('cfNo').onclick=()=>{$('confirm').hidden=true;cfCb=null};$('cfYes').onclick=()=>{$('confirm').hidden=true;const c=cfCb;cfCb=null;c&&c()};
 $('toTitle').onclick=()=>ask('回到標題？','這一章的進度不會保留，下次會從這一章的開頭開始。',()=>{$('pause').hidden=true;title()});
 $('resetAll').onclick=()=>ask('清除所有進度？','章節進度、魔氣、結局紀錄和記憶碎片都會被刪除，無法復原。',()=>{const keep=SV.opt;SV={unlocked:0,endSt:null,run:null,opt:keep};persist();$('settings').hidden=true;title()});
@@ -1298,6 +1328,7 @@ addEventListener('keydown',e=>{
  if(state==='play'&&e.code==='Space')e.preventDefault();
  if(state==='play'&&e.code.startsWith('Arrow'))e.preventDefault();
  if(e.key==='Process'||e.isComposing){if(state==='play'&&/^Key[WASD]$/.test(e.code)&&!G.imeTip){G.imeTip=1;say('偵測到中文輸入法：請改用方向鍵，或切換成英文輸入')}return}
+ if(e.code==='KeyB'&&G&&G.test)testBoss();
  keys.add(e.code);keyT[e.code]=performance.now();
 });
 const keyT={};
@@ -1317,7 +1348,7 @@ function frame(now){
 function frameBody(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;if(G&&G.hs>0){G.hs-=dt;dt*=.12}
  if(G){
-  if(state==='play'){Music.level(G.boss?2:1);update(dt);G.colT=(G.colT||0)-dt;if(G.colT<=0){G.colT=2;col()}shake=Math.max(0,shake-dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
+  if(state==='play'){Music.level(G.boss?2:1);for(let _k=0,_n=(G.test&&TEST.spd)||1;_k<_n&&state==='play';_k++)update(dt);G.colT=(G.colT||0)-dt;if(G.colT<=0){G.colT=2;col()}shake=Math.max(0,shake-dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}
   drawWorld();
   if(joy&&joy.on&&state==='play'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;const r=cv.getBoundingClientRect();circ(ctx,joy.ox-r.left,joy.oy-r.top,50);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.3)';circ(ctx,joy.x-r.left,joy.y-r.top,18);ctx.fill()}
  }
